@@ -112,12 +112,12 @@ img.av{object-fit:cover;background:var(--ln)}
 <script>
 /* ===== CONFIG: paste your public client values here ===== */
 const FB={apiKey:"AIzaSyANSg5b44Rr46blhoSPRvZYR7cB-oGxfu0",authDomain:"filtrom-dd311.firebaseapp.com",projectId:"filtrom-dd311",appId:"1:959893717312:web:b3b2b77b36ab1fc80d7aa5"};
-const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishable_ptB91aPtkV3mWjf1lqyDCg_X7hJe5M4",BUCKET="uploads";
+const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishable_ptB91aPtkV3mWjf1lqyDCg_X7hJe5M4",BUCKET="uploads",CLD="axtvokee",CLD_PRESET="Filtrom";
 /* Never put the service-role key or any private key in this file. */
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
-const VER='v8 · swipe reels + studio';
+const VER='v9 · cloudinary videos + supabase photos';
 const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
@@ -137,13 +137,23 @@ let m=900,q=.7,d;for(let n=0;n<8;n++){const s=Math.min(1,m/Math.max(im.width,im.
 throw new Error('Image is too large even after compressing. Try another photo.')}
 async function dpData(file){const im=await new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=()=>rej(new Error('Could not read this image'));i.onload=()=>res(i);i.src=r.result};r.readAsDataURL(file)});
 const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);return c.toDataURL('image/jpeg',.8)}
-async function upload(file,onProg){const vid=file.type.startsWith('video/'),blob=vid?file:await toBlob(file),path=`${user.uid}/${Date.now()}.${vid?(file.type.split('/')[1]||'mp4').replace(/[^a-z0-9]/g,''):'jpg'}`;
-return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${SUPA_URL}/storage/v1/object/${BUCKET}/${path}`);
-x.setRequestHeader('apikey',SUPA_KEY);if(SUPA_KEY.startsWith('eyJ'))x.setRequestHeader('Authorization','Bearer '+SUPA_KEY);x.setRequestHeader('Content-Type',vid?file.type:'image/jpeg');
-x.upload.onprogress=e=>{if(e.lengthComputable)onProg(Math.round(e.loaded/e.total*100))};
-x.onload=()=>x.status<300?res(`${SUPA_URL}/storage/v1/object/public/${BUCKET}/${path}`):rej(new Error(`Upload failed (${x.status}): ${x.responseText}`));
-x.onerror=()=>rej(new Error('Upload failed: network error'));x.send(blob)})}
-
+function xhrPost(url,body,headers,onProg){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',url);
+for(const k in headers)x.setRequestHeader(k,headers[k]);
+if(onProg)x.upload.onprogress=e=>{if(e.lengthComputable)onProg(Math.round(e.loaded/e.total*100))};
+x.onload=()=>x.status<300?res(x.responseText):rej(new Error(`Upload failed (${x.status}): ${x.responseText}`));
+x.onerror=()=>rej(new Error('Upload failed: network error'));x.send(body)})}
+/* videos -> Cloudinary, photos -> Supabase Storage */
+async function upload(file,onProg){
+if(file.type.startsWith('video/')||file instanceof Blob&&file.type.startsWith('video/')){const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLD_PRESET);
+const r=JSON.parse(await xhrPost(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`,fd,{},onProg));
+if(!r.secure_url)throw new Error('Video upload failed');return r.secure_url}
+const blob=await toBlob(file),path=`photos/${user.uid}/${Date.now()}.jpg`;
+const hd={apikey:SUPA_KEY,'Content-Type':'image/jpeg'};if(SUPA_KEY.startsWith('eyJ'))hd.Authorization='Bearer '+SUPA_KEY;
+await xhrPost(`${SUPA_URL}/storage/v1/object/${BUCKET}/${path}`,blob,hd,onProg);
+return `${SUPA_URL}/storage/v1/object/public/${BUCKET}/${path}`}
+/* photo: Supabase URL; falls back to old inline data if upload fails */
+async function photo(file){try{return await upload(file)}catch(e){return await imgData(file)}}
+const cldThumb=u=>/res\.cloudinary\.com\/.+\/video\/upload\//.test(u)?u.replace('/video/upload/','/video/upload/so_0,w_270,h_480,c_fill,f_jpg/').replace(/\.[a-z0-9]+$/i,'.jpg'):'';
 function postHTML(p){const liked=(p.likes||[]).includes(user.uid),t=p.time?.toMillis?.()||Date.now(),cm=p.comments||[];
 return`<article class="card"><div class="row">${av(p.uid)}<div style="flex:1;min-width:0">
 <div><span class="nm" data-a="user" data-u="${esc(p.uid)}">${esc(nameOf(p.uid))}</span> <span class="mut">· ${ago(t)}</span></div>
@@ -265,7 +275,7 @@ rec.start();await x.play();
 const frame=()=>{draw();if(x.currentTime>=ST.e||x.ended){x.pause();rec.stop();return}pg.textContent='Processing '+Math.round((x.currentTime-ST.s)/(ST.e-ST.s)*100)+'%. Please stay on this screen.';requestAnimationFrame(frame)};frame();
 await done;ac.close();
 const blob=new Blob(ch,{type:'video/webm'});if(blob.size>30e6)throw new Error('Video is too large. Trim it shorter.');
-if(SUPA_KEY.startsWith('PASTE'))throw new Error('Reels need the Supabase key, which is not set yet.');
+
 const url=await upload(blob,p=>{pg.textContent='Uploading '+p+'%'});
 await fs.collection('reels').add({uid:user.uid,video:url,thumb,caption:cap,time:firebase.firestore.FieldValue.serverTimestamp(),likes:[]});
 studioClose();V.t='reels';V.msg='';render()}
@@ -382,15 +392,15 @@ else if(a==='del'){if(confirm('Delete this post?'))await fs.collection('posts').
 else if(a==='noimg'){draft.file=null;draft.prev='';render()}
 else if(a==='post'){const t=$('draft').value.trim();if(!t&&!draft.file)return;
 if(!user.emailVerified)throw new Error('Verify your email before posting.');
-b.disabled=true;let img='';if(draft.file)img=await imgData(draft.file);
+b.disabled=true;let img='';if(draft.file)img=await photo(draft.file);
 await fs.collection('posts').add({uid:user.uid,text:t,img,time:FV().serverTimestamp(),likes:[],comments:[]});draft={text:'',file:null,prev:''};V.msg='';render()}
 else if(a==='story'){SV={l:active().filter(s=>s.uid===b.dataset.u).reverse(),i:0};showStory()}
 else if(a==='sviews'){SV.show=!SV.show;showStory()}
 else if(a==='snext'){SV.show=false;SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()}
 else if(a==='sclose'){SV=null;showStory()}
-else if(a==='reel'){if(SUPA_KEY.startsWith('PASTE'))throw new Error('Reels need the Supabase key, which is not set yet.');if(!user.emailVerified)throw new Error('Verify your email before posting.');if(!rfile)throw new Error('Choose a video first.');if(rfile.size>30e6)throw new Error('Video must be under 30 MB.');
+else if(a==='reel'){if(!user.emailVerified)throw new Error('Verify your email before posting.');if(!rfile)throw new Error('Choose a video first.');if(rfile.size>30e6)throw new Error('Video must be under 30 MB.');
 b.disabled=true;const v=await upload(rfile,p=>{const o=$('rprog');if(o)o.textContent='Uploading '+p+'%'});
-await fs.collection('reels').add({uid:user.uid,video:v,caption:$('rc').value.trim(),time:FV().serverTimestamp(),likes:[]});rfile=null;V.msg='';render()}
+await fs.collection('reels').add({uid:user.uid,video:v,thumb:cldThumb(v),caption:$('rc').value.trim(),time:FV().serverTimestamp(),likes:[]});rfile=null;V.msg='';render()}
 else if(a==='rlike'){const r=reels.find(x=>x.id===id),l=(r.likes||[]).includes(user.uid);await fs.collection('reels').doc(id).update({likes:l?FV().arrayRemove(user.uid):FV().arrayUnion(user.uid)})}
 else if(a==='rdel'){if(confirm('Delete this reel?'))await fs.collection('reels').doc(id).delete()}
 else if(a==='dream'){const t=$('dt').value.trim();if(!t)return;if(!user.emailVerified)throw new Error('Verify your email before posting.');
@@ -433,9 +443,9 @@ if(d<0||!isFinite(d)){V.msg='Could not read this video. Try another one.';rfile=
 else if(d>20.5){V.msg='Reels can be at most 20 seconds. This video is '+Math.round(d)+' seconds.';rfile=null}
 else{rfile=f;V.msg=''}render()}
 else if(e.target.id==='dpfile'){try{await fs.collection('users').doc(user.uid).update({photo:await dpData(f)})}catch(err){V.msg=err.message;render()}}
-else if(e.target.id==='mfile'&&CH){try{if(!user.emailVerified)throw new Error('Verify your email first.');await sendMsg(CH,{text:'📷 Photo',img:await imgData(f)})}catch(err){V.msg=err.message;render()}}
+else if(e.target.id==='mfile'&&CH){try{if(!user.emailVerified)throw new Error('Verify your email first.');await sendMsg(CH,{text:'📷 Photo',img:await photo(f)})}catch(err){V.msg=err.message;render()}}
 else if(e.target.id==='sfile'){try{if(!user.emailVerified)throw new Error('Verify your email first.');
-const img=await imgData(f);
+const img=await photo(f);
 await fs.collection('stories').add({uid:user.uid,img,time:FV().serverTimestamp()});V.msg=''}catch(err){V.msg=err.message}render()}});
 
 if(!missing.length){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();fs.settings({experimentalAutoDetectLongPolling:true});
