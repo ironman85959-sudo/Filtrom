@@ -78,6 +78,13 @@ nav button small{font-size:11px;font-weight:600}
 nav button.on{border-top-color:var(--p)}
 main{padding-bottom:90px}
 img.av{object-fit:cover;background:var(--ln)}
+.rf{height:calc(100dvh - 190px);min-height:380px;overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:14px;background:#000}
+.rs{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
+.rs video{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent}
+.rs .ph{position:absolute;color:#fff;opacity:.6;font-size:44px}
+.rs .ov{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:48px 14px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));display:flex;gap:10px;align-items:flex-end}
+.svl{position:absolute;z-index:4;left:0;right:0;bottom:0;max-height:55%;overflow:auto;background:rgba(0,0,0,.85);color:#fff;padding:16px;border-radius:16px 16px 0 0;cursor:pointer}
+.rb{background:none;border:0;color:#fff;font-weight:700;cursor:pointer;font-size:16px;padding:6px 10px}.rb.lk{color:#ff5c8a}
 #sh{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:14px}
 </style>
 </head>
@@ -96,10 +103,11 @@ const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishab
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
+const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
 const missing=[[FB.apiKey,'Firebase apiKey'],[FB.appId,'Firebase appId']].filter(x=>x[0].startsWith('PASTE')).map(x=>x[1]);
-let auth,fs,user=null,users={},posts=[],stories=[],reels=[],dreams=[],chats=[],notifs=[],CH=null,msgs=[],msgUnsub=null,unsubs=[],signing=false,theme='',rfile=null,SV=null,svT,lastSig='';
+let authReady=false,auth,fs,user=null,users={},posts=[],stories=[],reels=[],dreams=[],chats=[],notifs=[],CH=null,msgs=[],msgUnsub=null,unsubs=[],signing=false,theme='',rfile=null,SV=null,svT,lastSig='';
 let V={t:'feed',mode:'all',u:null,q:'',auth:'in',msg:''},draft={text:'',file:null,prev:''},open=new Set();
 try{theme=localStorage.getItem('filtrom-theme')||''}catch(e){}
 
@@ -133,7 +141,7 @@ ${open.has(p.id)?`<div class="cm">${cm.map(c=>`<p><span class="nm" data-a="user"
 </div></div></article>`}
 const plist=l=>l.length?l.map(postHTML).join(''):'<div class="empty">Nothing here yet.</div>';
 const byUser=u=>posts.filter(p=>p.uid===u);
-function followBtn(u){if(u===user.uid)return'';const f=(me().following||[]).includes(u);return`<button class="btn ${f?'ghost':''}" data-a="follow" data-u="${esc(u)}">${f?'Following':'Follow'}</button>`}
+function followBtn(u,lbl='Follow'){if(u===user.uid)return'';const f=(me().following||[]).includes(u);return`<button class="btn ${f?'ghost':''}" data-a="follow" data-u="${esc(u)}">${f?'Following':lbl}</button>`}
 function feedView(){const fl=me().following||[];
 const list=posts.filter(p=>V.mode==='all'||p.uid===user.uid||fl.includes(p.uid));
 return`${storiesHTML()}<div class="card"><div class="row">${av(user.uid)}<div style="flex:1"><textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind, ${esc(me().name)}?">${esc(draft.text)}</textarea>
@@ -144,39 +152,52 @@ ${V.mode==='fol'&&!fl.length?'<div class="empty">You don’t follow anyone yet. 
 function resHTML(){const q=V.q.trim().toLowerCase();
 const us=Object.values(users).filter(u=>u.id!==user.uid&&(!q||(u.name||'').includes(q)||(u.bio||'').toLowerCase().includes(q)));
 const ps=q?posts.filter(p=>(p.text||'').toLowerCase().includes(q)):[];
-return`${us.map(u=>`<div class="card row">${av(u.id)}<div style="flex:1"><span class="nm" data-a="user" data-u="${esc(u.id)}">${esc(u.name)}</span><div class="mut">${esc(u.bio||'')}</div></div>${followBtn(u.id)}</div>`).join('')||(q?'<div class="empty">No people found.</div>':'')}${q?`<h3 style="margin:16px 0 8px">Posts</h3>${plist(ps)}`:''}`}
+return`${us.map(u=>`<div class="card row">${av(u.id)}<div style="flex:1"><span class="nm" data-a="user" data-u="${esc(u.id)}">${esc(u.name)}</span><div class="mut">${esc(u.bio||'')}</div></div>${followBtn(u.id,(u.following||[]).includes(user.uid)?'Follow back':'Follow')}</div>`).join('')||(q?'<div class="empty">No people found.</div>':'')}${q?`<h3 style="margin:16px 0 8px">Posts</h3>${plist(ps)}`:''}`}
 function profileView(){const id=V.u||user.uid,u=users[id];if(!u)return'<div class="empty">User not found.</div>';
 const mine=id===user.uid,fo=Object.values(users).filter(x=>(x.following||[]).includes(id)).length;
-return`<div class="card"><div class="row">${av(id,'big')}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2><div class="mut">${esc(u.bio||'No bio yet.')}</div>
+return`<div class="card"><div class="row">${av(id,'big')}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2>${!mine&&(u.following||[]).includes(user.uid)?'<span class="mut">Follows you</span>':''}<div class="mut">${esc(u.bio||'No bio yet.')}</div>
 <div class="stats"><span><b>${byUser(id).length}</b> posts</span><span><b>${fo}</b> followers</span><span><b>${(u.following||[]).length}</b> following</span></div>
-${mine?'<button class="btn ghost" data-a="bio">Edit bio</button> <label class="btn ghost" style="display:inline-block;cursor:pointer">Change photo<input type="file" id="dpfile" accept="image/*" hidden></label>':followBtn(id)+` <button class="btn ghost" data-a="msg" data-u="${esc(id)}">Message</button>`}</div></div></div>${mine?createPanel():''}<div class="sw"><button class="${V.pt==='reels'?'':'on'}" data-a="pt" data-m="posts">Posts</button><button class="${V.pt==='reels'?'on':''}" data-a="pt" data-m="reels">Reels</button></div>${V.pt==='reels'?reelsView(id):plist(byUser(id))}`}
+${mine?'<button class="btn ghost" data-a="bio">Edit bio</button> <label class="btn ghost" style="display:inline-block;cursor:pointer">Change photo<input type="file" id="dpfile" accept="image/*" hidden></label>':followBtn(id,(u.following||[]).includes(user.uid)?'Follow back':'Follow')+` <button class="btn ghost" data-a="msg" data-u="${esc(id)}">Message</button>`}</div></div></div>${mine?insights():''}${mine?createPanel():''}<div class="sw"><button class="${V.pt==='reels'?'':'on'}" data-a="pt" data-m="posts">Posts</button><button class="${V.pt==='reels'?'on':''}" data-a="pt" data-m="reels">Reels</button></div>${V.pt==='reels'?reelsView(id):plist(byUser(id))}`}
 function authView(){const up=V.auth==='up';
-return`<div class="auth"><h1>Filtrom<span style="color:var(--a)">.</span></h1><p class="mut" style="margin:0 0 18px">Share moments, follow people, talk.</p>
+return`<div class="auth"><img src="icon-192.png" alt="Filtrom logo" width="64" height="64" style="border-radius:16px;display:block;margin-bottom:12px"><h1>Filtrom<span style="color:var(--a)">.</span></h1><p class="mut" style="margin:0 0 18px">Share moments, follow people, talk.</p>
 <div class="card"><div class="sw"><button class="${!up?'on':''}" data-a="authtab" data-m="in">Log in</button><button class="${up?'on':''}" data-a="authtab" data-m="up">Sign up</button></div>
 ${up?'<input class="in" id="an" placeholder="Username (letters, numbers, _)" maxlength="20" autocomplete="username"><input class="in" id="aa" type="number" placeholder="Your age" min="1" max="120">':''}
 <input class="in" id="ae" type="email" placeholder="Email" autocomplete="email"><input class="in" id="ap" type="password" placeholder="Password (min 6 characters)" autocomplete="${up?'new-password':'current-password'}">
 <div class="msg" id="msg">${esc(V.msg)}</div><button class="btn" style="width:100%" data-a="auth">${up?'Create account':'Log in'}</button>
-<div class="mut" style="text-align:center;margin:10px 0">or</div><button class="btn ghost" style="width:100%" data-a="google">Continue with Google</button>
+${WV?'':`<div class="mut" style="text-align:center;margin:10px 0">or</div><button class="btn ghost" style="width:100%" data-a="google">Continue with Google</button>`}
 ${up?'':'<p style="margin:12px 0 0"><button class="ab" data-a="reset">Forgot password?</button></p>'}</div></div>`}
 function setupView(){return`<div class="auth"><h1>Filtrom<span style="color:var(--a)">.</span></h1><div class="card"><b>Setup needed</b><p class="mut">Open this file and replace these values in the CONFIG block at the top of the script:</p><ul>${missing.map(m=>`<li><code>${m}</code></li>`).join('')}</ul></div></div>`}
 
 function render(){const a=$('app');
 if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;
 if(missing.length){a.innerHTML=setupView();return}
-if(user&&me()&&V.t==='reels'&&$('rl')){const g=reels.map(r=>r.id+':'+(r.likes||[]).length).join()+V.msg+(rfile?rfile.name:'');if(g===lastSig)return;lastSig=g}
+if(user&&me()&&V.t==='reels'&&$('rl')){const ids=reels.map(r=>r.id).join()+V.msg;
+if(ids===lastSig){reels.forEach(r=>{const b=document.querySelector('[data-a=rlike][data-id="'+r.id+'"]');if(b){const l=(r.likes||[]).includes(user.uid);b.classList.toggle('lk',l);b.textContent=(l?'♥':'♡')+' '+(r.likes||[]).length}const vn=document.querySelector('[data-vid="'+r.id+'"]');if(vn)vn.textContent='👁 '+(r.views||[]).length});return}lastSig=ids}
+document.querySelectorAll('.rs video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
 const keep={},fid=document.activeElement?.id;document.querySelectorAll('input.in,textarea.in').forEach(e=>{if(e.id)keep[e.id]=e.value});
-if(!user){a.innerHTML=authView()}
+if(!user){a.innerHTML=authReady?authView():'<div class="empty">Loading…</div>'}
 else if(me()&&me().suspended&&!isAdmin()){a.innerHTML=suspendedView()}
 else if(!me()){a.innerHTML=`<div class="auth"><div class="card"><b>Loading your account…</b><div class="msg">${esc(V.msg)}</div><p class="mut">If this stays here, the Firestore database or its rules are not set up yet. Send me the red message above.</p><button class="btn ghost" data-a="out">Log out</button></div></div>`}
 else{const T=(k,i,l)=>`<button class="${V.t===k?'on':''}" data-a="tab" data-t="${k}"><span>${i}</span><small>${l}</small></button>`;
 a.innerHTML=`<header><div class="bar"><span class="brand">Filtrom<i></i></span><button class="ico" data-a="tab" data-t="notif" aria-label="Notifications">🔔${notifs.some(n=>!n.read)?`<b style="color:var(--red)"> ${notifs.filter(n=>!n.read).length}</b>`:''}</button><button class="ico" data-a="tab" data-t="settings" aria-label="Settings">⚙️</button></div></header>
 <main>${user.emailVerified?'':`<div class="card"><b>Verify your email</b><p class="mut" style="margin:4px 0 8px">Check your inbox to start posting.</p><button class="btn" data-a="resend">Resend email</button> <button class="btn ghost" data-a="recheck">I verified</button></div>`}
-${V.msg?`<div class="msg">${esc(V.msg)}</div>`:''}${V.t==='feed'?feedView():V.t==='reels'?reelsView():V.t==='admin'&&isAdmin()?adminView():V.t==='chat'?chatView():V.t==='notif'?notifView():V.t==='settings'?settingsView():V.t==='dreams'?dreamsView():V.t==='explore'?`<input class="in" id="q" placeholder="Search people or posts" value="${esc(V.q)}"><div id="res">${resHTML()}</div>`:profileView()}</main><nav>${T('feed','🏠','Home')}${T('reels','🎬','Reels')}${T('dreams','🌟','Dreams')}${T('chat','💬','Chat')}${T('explore','🔍','Explore')}${T('me','👤','Profile')}${isAdmin()?T('admin','🛡','Admin'):''}</nav>`}
+${V.msg?`<div class="msg">${esc(V.msg)}</div>`:''}${V.t==='feed'?feedView():V.t==='reels'?reelFeed():V.t==='admin'&&isAdmin()?adminView():V.t==='chat'?chatView():V.t==='notif'?notifView():V.t==='settings'?settingsView():V.t==='dreams'?dreamsView():V.t==='explore'?`<input class="in" id="q" placeholder="Search people or posts" value="${esc(V.q)}"><div id="res">${resHTML()}</div>`:profileView()}</main><nav>${T('feed','🏠','Home')}${T('reels','🎬','Reels')}${T('dreams','🌟','Dreams')}${T('chat','💬','Chat')}${T('explore','🔍','Explore')}${T('me','👤','Profile')}${isAdmin()?T('admin','🛡','Admin'):''}</nav>`}
 for(const k in keep){const e=$(k);if(e&&k!=='q')e.value=keep[k]}
-if(fid&&$(fid)&&fid!=='ae'&&fid!=='ap'&&fid!=='an'&&fid!=='aa')$(fid).focus();document.querySelectorAll('video.rv').forEach(v=>io.observe(v));const mb=$('msgs');if(mb)mb.scrollTop=mb.scrollHeight}
+if(fid&&$(fid)&&fid!=='ae'&&fid!=='ap'&&fid!=='an'&&fid!=='aa')$(fid).focus();document.querySelectorAll('video.rv').forEach(v=>io.observe(v));document.querySelectorAll('.rs').forEach(x=>ro.observe(x));const mb=$('msgs');if(mb)mb.scrollTop=mb.scrollHeight}
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.7});
 const tm=o=>o.time?.toMillis?.()||Date.now();
+const rt=new Map();
+const ro=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;clearTimeout(rt.get(v));
+if(e.isIntersecting){rt.set(v,setTimeout(()=>{if(!v.isConnected)return;if(!v.getAttribute('src'))v.src=v.dataset.src;v.play().catch(()=>{});viewReel(e.target.dataset.id)},1000))}
+else{v.pause();if(v.getAttribute('src')){v.removeAttribute('src');v.load()}}}),{threshold:.8});
+function viewReel(id){const r=reels.find(x=>x.id===id);if(!r||r.uid===user.uid||(r.views||[]).includes(user.uid))return;r.views=(r.views||[]).concat(user.uid);fs.collection('reels').doc(id).update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)}).catch(()=>{})}
+function insights(){const mr=reels.filter(r=>r.uid===user.uid),mp=posts.filter(p=>p.uid===user.uid),ms=active().filter(x=>x.uid===user.uid);
+const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||[]).length,0),top=mr.slice().sort((a,b)=>(b.views||[]).length-(a.views||[]).length)[0];
+const fo=Object.values(users).filter(x=>(x.following||[]).includes(user.uid)).length;
+return`<div class="card"><b>Insights</b><div class="stats" style="flex-wrap:wrap"><span>👁 <b>${sum(mr,r=>r.views)}</b> reel views</span><span>♥ <b>${sum(mr,r=>r.likes)+sum(mp,q=>q.likes)}</b> likes</span><span>👥 <b>${fo}</b> followers</span><span>⭕ <b>${sum(ms,x=>x.views)}</b> story views (24h)</span></div>${top&&(top.views||[]).length?`<div class="mut">Top reel: ${esc((top.caption||'Untitled').slice(0,40))} · ${(top.views||[]).length} views</div>`:''}</div>`}
+function reelFeed(){const lk=r=>(r.likes||[]).includes(user.uid);
+return`<div id="rl" class="rf">${reels.length?reels.map(r=>`<div class="rs" data-id="${r.id}"><span class="ph">▶</span><video data-a="rtap" data-src="${esc(r.video)}" muted loop playsinline preload="none"></video><div class="ov"><div style="flex:1;min-width:0"><b class="nm" data-a="user" data-u="${esc(r.uid)}">${esc(nameOf(r.uid))}</b><div>${esc(r.caption||'')}</div></div><span class="rb" data-vid="${r.id}" style="cursor:default">👁 ${(r.views||[]).length}</span><button class="rb ${lk(r)?'lk':''}" data-a="rlike" data-id="${r.id}">${lk(r)?'♥':'♡'} ${(r.likes||[]).length}</button>${r.uid===user.uid?`<button class="rb" data-a="rdel" data-id="${r.id}">🗑</button>`:''}</div></div>`).join(''):'<div class="empty" style="color:#fff;padding-top:40%">No reels yet.<br>Create one from your Profile.</div>'}</div>`}
 const cid=(a,b)=>[a,b].sort().join('_');
 let SH=null;
 async function sendMsg(to,d){const k=cid(user.uid,to),ts=firebase.firestore.FieldValue.serverTimestamp();
@@ -198,7 +219,7 @@ function closeChat(){CH=null;if(msgUnsub){msgUnsub();msgUnsub=null}}
 function openChat(u){closeChat();CH=u;V.t='chat';msgs=[];
 msgUnsub=fs.collection('chats').doc(cid(user.uid,u)).collection('messages').orderBy('time','asc').limitToLast(100).onSnapshot(sn=>{msgs=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{V.msg='Chat: '+e.message;render()});render()}
 function notifView(){const l=notifs.slice().sort((a,b)=>tm(b)-tm(a));
-return l.length?l.map(n=>`<div class="card row" style="${n.read?'':'border-color:var(--p)'}">${av(n.from)}<div style="flex:1"><span class="nm" data-a="user" data-u="${esc(n.from)}">${esc(nameOf(n.from))}</span> ${NT[n.type]||'sent an update'} <span class="mut">· ${ago(tm(n))}</span></div></div>`).join(''):'<div class="empty">No notifications yet.</div>'}
+return l.length?l.map(n=>`<div class="card row" style="${n.read?'':'border-color:var(--p)'}">${av(n.from)}<div style="flex:1"><span class="nm" data-a="user" data-u="${esc(n.from)}">${esc(nameOf(n.from))}</span> ${NT[n.type]||'sent an update'} <span class="mut">· ${ago(tm(n))}</span></div>${n.type==='follow'?followBtn(n.from,'Follow back'):''}</div>`).join(''):'<div class="empty">No notifications yet.</div>'}
 function chatView(){
 if(CH){const mine=m=>m.from===user.uid;
 return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button>${av(CH)}<span class="nm" data-a="user" data-u="${esc(CH)}">${esc(nameOf(CH))}</span></div></div>
@@ -208,16 +229,17 @@ const l=chats.slice().sort((a,b)=>tm(b)-tm(a)).map(c=>({c,o:(c.members||[]).find
 return l.length?l.map(({c,o})=>`<div class="card row" style="cursor:pointer;align-items:center" data-a="msg" data-u="${esc(o)}">${av(o)}<div style="flex:1;min-width:0"><b>${esc(nameOf(o))}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last||'')}</div></div><span class="mut">${ago(tm(c))}</span></div>`).join(''):'<div class="empty">No chats yet. Open someone’s profile and tap Message.</div>'}
 function settingsView(){return`<div class="card"><h3 style="margin:0 0 8px">Account</h3><div class="mut" style="margin-bottom:10px">${esc(user.email)} · ${user.emailVerified?'verified':'not verified'}</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="uname">Change username</button><button class="btn ghost" data-a="bio">Edit bio</button><button class="btn ghost" data-a="pwreset">Reset password</button></div></div>
 <div class="card"><h3 style="margin:0 0 8px">Appearance</h3><button class="btn ghost" data-a="theme">Toggle dark mode</button></div>
-<div class="card"><h3 style="margin:0 0 8px">Support</h3><a href="mailto:${SUPPORT}">${SUPPORT}</a></div>
+<div class="card"><h3 style="margin:0 0 8px">Support</h3><a href="mailto:${SUPPORT}">${SUPPORT}</a><div style="margin-top:8px"><a href="privacy.html">Privacy Policy</a></div></div>
 <div class="card"><button class="btn" data-a="out">Log out</button></div>`}
 const active=()=>stories.filter(s=>Date.now()-tm(s)<864e5);
-function storiesHTML(){const by={};active().forEach(s=>(by[s.uid]=by[s.uid]||[]).push(s));
+function storiesHTML(){const fl=me().following||[],by={};active().filter(s=>s.uid===user.uid||fl.includes(s.uid)).forEach(s=>(by[s.uid]=by[s.uid]||[]).push(s));
 const ids=Object.keys(by).sort((a,b)=>a===user.uid?-1:b===user.uid?1:0);
 return`<div class="strip"><label class="st"><span class="av add">+</span><small>Add story</small><input type="file" id="sfile" accept="image/*" hidden></label>${ids.map(u=>`<button class="st" data-a="story" data-u="${esc(u)}">${av(u,'ring')}<small>${esc(u===user.uid?'You':nameOf(u))}</small></button>`).join('')}<span class="mut" id="sprog"></span></div>`}
 function showStory(){clearTimeout(svT);const el=$('sv');if(!SV){el.innerHTML='';el.style.display='none';return}
 const s=SV.l[SV.i];el.style.display='flex';
-el.innerHTML=`<div class="svb" data-a="snext"><div class="svh">${av(s.uid)}<b>${esc(nameOf(s.uid))}</b><span>${ago(tm(s))}</span><button class="x" data-a="sclose" aria-label="Close">✕</button></div><img src="${esc(s.img)}" alt="Story by ${esc(nameOf(s.uid))}"></div>`;
-svT=setTimeout(()=>{SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()},5000)}
+if(s.uid!==user.uid&&!(s.views||[]).includes(user.uid)){s.views=(s.views||[]).concat(user.uid);fs.collection('stories').doc(s.id).update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)}).catch(()=>{})}
+el.innerHTML=`<div class="svb" data-a="snext"><div class="svh">${av(s.uid)}<b>${esc(nameOf(s.uid))}</b><span>${ago(tm(s))}</span><button class="x" data-a="sclose" aria-label="Close">✕</button></div><img src="${esc(s.img)}" alt="Story by ${esc(nameOf(s.uid))}">${s.uid===user.uid?`<button class="rb" style="position:absolute;bottom:18px;left:14px;z-index:3" data-a="sviews">👁 ${(s.views||[]).length}</button>`:''}${SV.show?`<div class="svl" data-a="sviews"><b>Viewed by</b>${(s.views||[]).map(u=>`<div class="row" style="align-items:center;margin:8px 0">${av(u)}<span>${esc(nameOf(u))}</span></div>`).join('')||'<div style="margin-top:8px;opacity:.7">No views yet</div>'}</div>`:''}</div>`;
+if(!SV.show)svT=setTimeout(()=>{SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()},5000)}
 function reelsView(uid){const L=uid?reels.filter(r=>r.uid===uid):reels,lk=r=>(r.likes||[]).includes(user.uid);
 return`<div id="rl"></div>
 ${L.length?L.map(r=>`<div class="card"><video class="rv" src="${esc(r.video)}" muted loop playsinline controls preload="metadata"></video><div class="row" style="margin-top:8px"><div style="flex:1;min-width:0"><span class="nm" data-a="user" data-u="${esc(r.uid)}">${esc(nameOf(r.uid))}</span> <span class="mut">· ${ago(tm(r))}</span><div class="txt" style="margin:2px 0 0">${esc(r.caption)}</div></div><button class="ab ${lk(r)?'lk':''}" data-a="rlike" data-id="${r.id}">${lk(r)?'♥':'♡'} ${(r.likes||[]).length}</button>${r.uid===user.uid?`<button class="ab" data-a="rdel" data-id="${r.id}">Delete</button>`:''}</div></div>`).join(''):'<div class="empty">No reels yet. Upload the first one.</div>'}`}
@@ -279,7 +301,8 @@ if(!user.emailVerified)throw new Error('Verify your email before posting.');
 b.disabled=true;let img='';if(draft.file)img=await imgData(draft.file);
 await fs.collection('posts').add({uid:user.uid,text:t,img,time:FV().serverTimestamp(),likes:[],comments:[]});draft={text:'',file:null,prev:''};V.msg='';render()}
 else if(a==='story'){SV={l:active().filter(s=>s.uid===b.dataset.u).reverse(),i:0};showStory()}
-else if(a==='snext'){SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()}
+else if(a==='sviews'){SV.show=!SV.show;showStory()}
+else if(a==='snext'){SV.show=false;SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()}
 else if(a==='sclose'){SV=null;showStory()}
 else if(a==='reel'){if(SUPA_KEY.startsWith('PASTE'))throw new Error('Reels need the Supabase key, which is not set yet.');if(!user.emailVerified)throw new Error('Verify your email before posting.');if(!rfile)throw new Error('Choose a video first.');if(rfile.size>30e6)throw new Error('Video must be under 30 MB.');
 b.disabled=true;const v=await upload(rfile,p=>{const o=$('rprog');if(o)o.textContent='Uploading '+p+'%'});
@@ -313,6 +336,7 @@ else if(a==='share'){SH=id;showShare()}
 else if(a==='shclose'){SH=null;showShare()}
 else if(a==='shareto'){const p=posts.find(x=>x.id===SH);if(!p)return;if(!user.emailVerified)throw new Error('Verify your email first.');
 await sendMsg(b.dataset.u,{text:'Shared a post',post:{id:p.id,uid:p.uid,text:(p.text||'').slice(0,140),img:!!p.img}});SH=null;showShare();openChat(b.dataset.u)}
+else if(a==='rtap'){b.muted=!b.muted}
 else if(a==='bio'){const v=prompt('Write your bio (max 120 characters)',me().bio||'');if(v!==null)await fs.collection('users').doc(user.uid).update({bio:v.slice(0,120)})}
 }catch(err){V.msg=err.message.replace('Firebase: ','');b.disabled=false;render()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.cid)sendC(e.target.dataset.cid);if(e.target.id==='mi')document.querySelector('[data-a=msend]').click();if(e.target.id==='ap')document.querySelector('[data-a=auth]').click()});
@@ -330,7 +354,8 @@ const img=await imgData(f);
 await fs.collection('stories').add({uid:user.uid,img,time:FV().serverTimestamp()});V.msg=''}catch(err){V.msg=err.message}render()}});
 
 if(!missing.length){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();fs.settings({experimentalAutoDetectLongPolling:true});
-auth.onAuthStateChanged(async u=>{unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];closeChat();V.msg=V.msg&&u?V.msg:'';
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});setTimeout(()=>{if(!authReady){authReady=true;render()}},5000);
+auth.onAuthStateChanged(async u=>{authReady=true;unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];closeChat();V.msg=V.msg&&u?V.msg:'';
 if(u){if(!signing){try{const r=fs.collection('users').doc(u.uid),s=await r.get();
 if(!s.exists){const g=u.providerData.some(p=>p.providerId==='google.com');
 if(g){const age=+prompt('Enter your age to continue');if(!age||age<10){await u.delete().catch(()=>auth.signOut());V.msg='You must be at least 10 years old to join.';render();return}}
