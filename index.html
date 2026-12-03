@@ -133,7 +133,7 @@ const missing=[[FB.apiKey,'Firebase apiKey'],[FB.appId,'Firebase appId']].filter
 let authReady=false,auth,fs,user=null,users={},posts=[],stories=[],reels=[],dreams=[],chats=[],notifs=[],CH=null,msgs=[],msgUnsub=null,unsubs=[],signing=false,theme='',rfile=null,SV=null,svT,lastSig='';
 let V={t:'feed',mode:'all',u:null,q:'',auth:'in',msg:''},draft={text:'',file:null,prev:''},open=new Set();
 let OV=null,SHK='post',PV=null,SOUNDS=[];const DEC=new Set(),SY=new Set();
-fetch('sounds/sounds.json').then(r=>r.json()).then(j=>{SOUNDS=(Array.isArray(j)?j:[]).filter(s=>s&&s.name&&(s.url||s.file)).map(s=>({name:s.name,artist:s.artist||'',url:s.url||('sounds/'+encodeURI(s.file))}))}).catch(()=>{});
+fetch('sounds.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('sounds/sounds.json').then(r=>r.json())).then(j=>{SOUNDS=(Array.isArray(j)?j:[]).filter(s=>s&&s.name&&(s.url||s.file)).map(s=>({name:s.name,artist:s.artist||'',url:s.url||('sounds/'+encodeURI(s.file))}))}).catch(()=>{});
 try{theme=localStorage.getItem('filtrom-theme')||''}catch(e){}
 
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'now';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d'}
