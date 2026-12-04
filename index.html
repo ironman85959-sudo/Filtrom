@@ -1327,7 +1327,13 @@ const ICE_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.co
 let WL=null;
 const wakeOn=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{WL=l}).catch(()=>{})}catch(e){}};
 const wakeOff=()=>{try{WL&&WL.release();WL=null}catch(e){}};
-async function getMedia(kind,facing,small){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'?{facingMode:facing||'user',width:{ideal:small?480:640},height:{ideal:small?360:480},frameRate:{ideal:24,max:30}}:false})}catch(e){throw new Error(kind==='video'?'Camera and microphone permission is needed for video.':'Microphone permission is needed.')}}
+async function getMedia(kind,facing,small){
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera and microphone need a secure (https) page and a supported browser.');
+try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'?{facingMode:facing||'user',width:{ideal:small?480:640},height:{ideal:small?360:480},frameRate:{ideal:24,max:30}}:false})}
+catch(e){const n=(e&&e.name)||'',what=kind==='video'?'camera and microphone':'microphone';
+if(n==='NotFoundError'||n==='OverconstrainedError')throw new Error('No '+what+' was found on this device.');
+if(n==='NotReadableError'||n==='AbortError')throw new Error('Your '+what+' is being used by another app. Close that app and try again.');
+throw new Error('The '+what+' is blocked for this app. Allow it in your phone: Settings > Apps > this app > Permissions. If this app was made with an app builder, turn on Microphone and Camera permissions in the builder and rebuild the app. In Chrome it works without this.')}}
 class Mesh{
 constructor(base,stream,opt){this.base=base;this.stream=stream;this.P={};this.early={};this.opt=opt||{};this.dead=false;
 this.un=base.collection('sig').where('to','==',user.uid).onSnapshot(sn=>{const a=[];sn.docChanges().forEach(c=>{if(c.type==='added')a.push({id:c.doc.id,...c.doc.data()})});a.sort((x,y)=>(x.n||0)-(y.n||0)).forEach(s=>this.onSig(s))},e=>console.warn('sig:',e.message))}
@@ -1493,6 +1499,27 @@ else if(a==='lvmic'){const L=LIVE;if(!L)return;L.mic=!L.mic;L.stream.getAudioTra
 else if(a==='lvflip'){const L=LIVE;if(L)await flipCam(L,t=>{L.mesh.swapVideo(t);const v=$('lvv');if(v){v.srcObject=L.stream;v.classList.toggle('back',L.facing==='environment')}})}}
 catch(err){V.msg=err.message||String(err);alert(V.msg);render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lvi'){const s=document.querySelector('#lv [data-a=lvsend]');if(s)s.click()}});
+/* ===== v25: back button goes one step back (instead of closing the app) ===== */
+let BK=false,BKT=0;
+function bkToast(t){let el=$('bkt');if(!el){el=document.createElement('div');el.id='bkt';el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:300;pointer-events:none';document.body.appendChild(el)}el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none'},1800)}
+const bkShOpen=()=>{const e=$('sh');return!!e&&e.style.display==='flex'};
+const bkDeep=()=>!!(CALL||LIVE||INC||$('vov')||GM||SE||ST||SV||OV||bkShOpen()||CH||GC||V.u||V.t!=='home');
+function backStep(){
+if(CALL||LIVE||INC)return true;
+if($('vov')){closeOnce();return true}
+if(GM){GM=null;showGM();return true}
+if(SE){seClose();return true}
+if(ST){studioClose();return true}
+if(SV){SV=null;showStory();return true}
+if(OV){stopPv();OV=null;RP=null;showOV();return true}
+if(bkShOpen()){SH=null;showShare();return true}
+if(CH||GC){closeChat();render();return true}
+if(V.u){V.u=null;render();return true}
+if(V.t!=='home'){V.t='home';V.q='';V.msg='';V.acc=null;render();return true}
+return false}
+try{history.pushState({b:1},'');BK=true}catch(e){}
+addEventListener('popstate',()=>{BK=false;if(!user)return;if(backStep()){try{history.pushState({b:1},'')}catch(e){}BK=true;return}bkToast('Press back again to exit')});
+setInterval(()=>{if(!BK&&user&&bkDeep()){try{history.pushState({b:1},'')}catch(e){}BK=true}},300);
 if(!missing.length){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();fs.settings({experimentalAutoDetectLongPolling:true});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});setTimeout(()=>{if(!authReady){authReady=true;render()}},5000);
 auth.onAuthStateChanged(async u=>{authReady=true;unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];reports=[];highlights=[];RP=null;fxReset();closeChat();V.msg=V.msg&&u?V.msg:'';
