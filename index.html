@@ -161,6 +161,29 @@ nav button{position:relative}.ht{color:var(--p);font-weight:600;cursor:pointer;t
 .ic.on{color:#f5a524}
 nav .ic{width:25px;height:25px}
 .rbt i .ic{width:28px;height:28px}
+.gav{position:relative;width:42px;height:42px;flex:none}.gav .av{position:absolute;width:28px;height:28px;font-size:12px;border:2px solid var(--s)}.gav .av:first-child{top:0;left:0}.gav .av:nth-child(2){bottom:0;right:0}.gav .av:only-child{width:42px;height:42px;font-size:18px;border:0}
+.lvb{display:inline-block;background:linear-gradient(45deg,#d6336c,#f5a524);color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;letter-spacing:.5px;vertical-align:2px}
+.av.lv{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #d6336c}
+.callbar{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--bg)}.callbar span{flex:1;font-size:14px}
+#gm,#cl,#lv{display:none;position:fixed;inset:0;font-family:inherit}#gm{z-index:95;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:14px}
+#cl{z-index:120;background:#0b0d17;color:#fff;flex-direction:column}#lv{z-index:110;background:#000;color:#fff;flex-direction:column}
+.cl-top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 24px;background:linear-gradient(#000a,#0000);display:flex;align-items:center;gap:10px}
+.cl-top b{font-size:17px}.cl-top small{opacity:.8;display:block}
+.cl-grid{position:absolute;inset:0;display:grid;gap:3px;background:#000}.cl-t{position:relative;background:#171a2b;overflow:hidden;display:grid;place-items:center;min-height:0}
+.cl-t video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cl-t video.off{visibility:hidden}.cl-t .av{width:84px;height:84px;font-size:34px}
+.cl-n{position:absolute;left:8px;bottom:8px;z-index:2;font-size:13px;background:#0008;border-radius:8px;padding:2px 8px}
+.cl-me{position:absolute;right:12px;top:calc(70px + env(safe-area-inset-top,0px));z-index:4;width:104px;height:150px;border-radius:14px;overflow:hidden;background:#222;border:1.5px solid #fff5}.cl-me video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.cl-me video.back{transform:none}
+.cl-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:16px;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#000b)}
+.cb{width:56px;height:56px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.cb .ic{width:26px;height:26px}.cb.on{background:#fff;color:#111}.cb.end{background:#e0245e}.cb.end .ic{transform:rotate(135deg)}.cb.ok{background:#1fb15a}
+.cl-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}.cl-in .av{width:120px;height:120px;font-size:48px}.cl-in h2{margin:6px 0 0}.cl-in .mut{color:#fffa}
+.cl-in .pulse .av{animation:pls 1.6s infinite}@keyframes pls{0%{box-shadow:0 0 0 0 #fff5}100%{box-shadow:0 0 0 30px #fff0}}
+.lv-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.lv-v.me{transform:scaleX(-1)}.lv-v.me.back{transform:none}
+.lv-chat{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;background:linear-gradient(#0000,#000a 40%)}
+.lv-msgs{max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:14px;mask-image:linear-gradient(#0000,#000 25%)}.lv-msgs p{margin:0;text-shadow:0 1px 3px #000}.lv-msgs b{opacity:.85}
+.lv-in{display:flex;gap:8px;align-items:center}.lv-in input{flex:1;background:#0006;border:1px solid #fff6;color:#fff;border-radius:99px;padding:10px 16px;font:inherit;min-width:0}.lv-in input::placeholder{color:#fffa}
+.lv-in button{background:none;border:0;color:#fff;cursor:pointer;padding:6px}.lv-in .ic{width:26px;height:26px}
+.hrt{position:absolute;bottom:70px;right:20px;z-index:6;pointer-events:none;color:#ff3b6b;animation:flt 2.2s ease-out forwards}.hrt svg{width:30px;height:30px;fill:#ff3b6b;stroke:#ff3b6b}@keyframes flt{to{transform:translate(var(--dx),-55vh);opacity:0}}
+.lv-end{position:absolute;inset:0;z-index:7;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 </style>
 </head>
 <body>
@@ -181,7 +204,7 @@ const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishab
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
-const VER='v23 · polls, schedule, collab, pin, insights';
+const VER='v24 · groups, calls, live';
 const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
@@ -657,23 +680,24 @@ function createPanel(){const c=V.cr,B=(k,l)=>`<button class="${c===k?'btn':'btn 
 if(c==='post')f=`<textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind?">${esc(draft.text)}</textarea>${prevHTML()}${composerX()}<div class="tools"><label>📷 Photo<input type="file" id="file" accept="image/*" multiple hidden></label><button class="ab" data-a="pollt">📊 Poll</button><button class="ab" data-a="schedt">⏳ Schedule</button><button class="ab" data-a="collabt">👥 Collab</button>${draft.prev?'<button class="ab" data-a="noimg">Remove</button>':''}<span class="mut" id="prog"></span><button class="btn sp" data-a="post">Post</button></div>`;
 else if(c==='story')f=`<div class="tools"><label>⭕ Choose a photo for your story<input type="file" id="sfile" accept="image/*" hidden></label><span class="mut" id="sprog"></span></div>`;
 else if(c==='reel')f=`<button class="btn" data-a="studio">🎥 Open Reel Studio</button><div class="mut" style="margin-top:6px">Record with the camera or pick from gallery, trim, add filters, transitions, draggable text and sound, choose a cover.</div>`;
+else if(c==='live')f=liveStartHTML();
 else if(c==='dream')f=`<textarea class="in" id="dt" maxlength="300" placeholder="Share a dream, goal or wish…"></textarea><div class="tools"><button class="btn sp" data-a="dream">Share dream</button></div>`;
-return`<div class="card"><b>Create</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${B('post','📝 Post')}${B('story','⭕ Story')}${B('reel','🎬 Reel')}${B('dream','🌟 Dream')}</div>${f}</div>`}
-const NT={dcheer:'cheered your dream progress',dcom:'commented on your dream progress',sans:'answered your story question',like:'liked your post',comment:'commented on your post',follow:'started following you',freq:'wants to follow you',facc:'accepted your follow request',rcomment:'commented on your reel',slike:'liked your story',scomment:'commented on your story',stag:'tagged you in a story',clike:'liked your comment',creply:'replied to your comment',mention:'mentioned you',collab:'invited you to collaborate on a post'};
+return`<div class="card"><b>Create</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${B('post','📝 Post')}${B('story','⭕ Story')}${B('reel','🎬 Reel')}${B('dream','🌟 Dream')}${B('live','📡 Live')}</div>${f}</div>`}
+const NT={dcheer:'cheered your dream progress',dcom:'commented on your dream progress',sans:'answered your story question',like:'liked your post',comment:'commented on your post',follow:'started following you',freq:'wants to follow you',facc:'accepted your follow request',rcomment:'commented on your reel',slike:'liked your story',scomment:'commented on your story',stag:'tagged you in a story',clike:'liked your comment',creply:'replied to your comment',mention:'mentioned you',collab:'invited you to collaborate on a post',mcall:'missed your call',gadd:'added you to a group',glive:'is live now'};
 const reqBtns=n=>(me().approved||[]).includes(n.from)?'<span class="mut">Accepted</span>':(DEC.has(n.id)||n.done==='no')?'<span class="mut">Declined</span>':`<button class="btn" data-a="facc" data-u="${esc(n.from)}" data-id="${n.id}">Accept</button> <button class="btn ghost" data-a="fdec" data-id="${n.id}">Decline</button>`;
 function notify(to,type){if(!to||to===user.uid||users[to]?.set?.notif===false)return;fs.collection('notifs').add({to,from:user.uid,type,time:firebase.firestore.FieldValue.serverTimestamp(),read:false}).catch(()=>{})}
 function markRead(){notifs.filter(n=>!n.read).forEach(n=>fs.collection('notifs').doc(n.id).update({read:true}).catch(()=>{}))}
 let RPL=null,MA=null,PLIM=20,postUn=null;
 const RD=(()=>{try{return JSON.parse(localStorage.getItem('filtrom-rd')||'{}')}catch(e){return{}}})();
 const markChat=id=>{RD[id]=Date.now();try{localStorage.setItem('filtrom-rd',JSON.stringify(RD))}catch(e){}};
-const unreadN=()=>chats.filter(c=>c.lf&&c.lf!==user.uid&&!hid((c.members||[]).find(x=>x!==user.uid))&&tm(c)>(RD[c.id]||0)).length;
+const unreadN=()=>chats.filter(c=>c.lf&&c.lf!==user.uid&&!hid((c.members||[]).find(x=>x!==user.uid))&&tm(c)>(RD[c.id]||0)).length+groups.filter(g=>g.lf&&g.lf!==user.uid&&tm(g)>(RD[g.id]||0)).length;
 function seenNow(k){markChat(k);const c=chats.find(x=>x.id===k),l=msgs[msgs.length-1];if(c&&l&&l.from!==user.uid&&tm(l)>((c['rs_'+user.uid]?.toMillis?.())||0))fs.collection('chats').doc(k).update({['rs_'+user.uid]:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}
 const rpQ=m=>m.rp?`<div style="border-left:3px solid #f5a524;padding:2px 8px;margin-bottom:4px;opacity:.8;font-size:13px">${esc(nameOf(m.rp.u))}: ${esc(m.rp.t)}</div>`:'';
 function subPosts(){if(postUn)postUn();postUn=fs.collection('posts').orderBy('time','desc').limit(PLIM).onSnapshot(sn=>{ALLP=sn.docs.map(d=>({id:d.id,...d.data()}));applyP();subArch();render()},e=>{V.msg='Posts: '+e.message;render()})}
 function prefCard(){const S=me().set||{},sm=S.msg||'all';return`<div class="card"><h3 style="margin:0 0 8px">Activity and messages</h3><div class="mut" style="margin-bottom:6px">Who can message you</div><div class="chips" style="margin-bottom:10px">${[['all','Everyone'],['fol','People I follow'],['none','No one']].map(q=>`<button data-a="sset" data-v="${q[0]}" class="${sm===q[0]?'on':''}">${q[1]}</button>`).join('')}</div>
 <label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-a="ssw" data-k="online" ${S.online===false?'':'checked'}> Show when I’m online</label>
 <label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-a="ssw" data-k="notif" ${S.notif===false?'':'checked'}> Get notifications about likes, comments and follows</label></div>`}
-function closeChat(){vCancel();vStopPlay();VO=false;VNOTE='';CH=null;RPL=null;MA=null;if(msgUnsub){msgUnsub();msgUnsub=null}}
+function closeChat(){if(typeof closeGroup==='function')closeGroup();vCancel();vStopPlay();VO=false;VNOTE='';CH=null;RPL=null;MA=null;if(msgUnsub){msgUnsub();msgUnsub=null}}
 function openChat(u){if(hid(u)){V.msg='You can’t message this user.';render();return}const sm=users[u]?.set?.msg;if(sm==='none'||(sm==='fol'&&!(users[u].following||[]).includes(user.uid))){V.msg='This user doesn’t accept messages.';render();return}closeChat();CH=u;V.t='chat';msgs=[];
 msgUnsub=fs.collection('chats').doc(cid(user.uid,u)).collection('messages').orderBy('time','asc').limitToLast(100).onSnapshot(sn=>{msgs=sn.docs.map(d=>({id:d.id,...d.data()}));seenNow(cid(user.uid,u));sweep();render()},e=>{V.msg='Chat: '+e.message;render()});render()}
 /* ===== v18: disappearing messages and view-once photos ===== */
@@ -744,14 +768,15 @@ l.forEach(n=>{if(['like','slike','clike','comment','rcomment','scomment','follow
 return(l.some(n=>!n.read)?'<button class="btn ghost" style="margin-bottom:10px" data-a="nread">✓ Mark all as read</button>':'')+(G.length?G.map(g=>{const n=g.n,ns=[...new Set(g.m.map(x=>x.from))],nm=u=>`<span class="nm" data-a="user" data-u="${esc(u)}">${esc(nameOf(u))}</span>`,who=ns.length===1?nm(ns[0]):ns.length===2?nm(ns[0])+' and '+nm(ns[1]):nm(ns[0])+', '+nm(ns[1])+' and '+(ns.length-2)+' others',rd=g.m.every(x=>x.read);
 return`<div class="card row" style="${rd?'':'border-color:var(--p)'}">${av(ns[0])}<div style="flex:1">${who} ${NT[n.type]||'sent an update'} <span class="mut">· ${ago(tm(n))}</span></div>${ns.length===1?(n.type==='follow'?followBtn(n.from,'Follow back'):n.type==='freq'?reqBtns(n):''):''}</div>`}).join(''):'<div class="empty">No notifications yet.</div>')}
 function chatView(){
+if(GC)return groupConv();
 if(CH&&hid(CH))return'<div class="card"><button class="ab" data-a="cback" aria-label="Back">←</button><div class="empty">This chat isn’t available.</div></div>';
 if(CH){const mine=m=>m.from===user.uid,cc=chats.find(x=>x.id===cid(user.uid,CH)),rs=(cc&&cc['rs_'+CH]?.toMillis?.())||0;
 const L=msgs.filter(m=>!expired(m));SHOWN=L.length;
-return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button>${av(CH)}<span class="nm" data-a="user" data-u="${esc(CH)}">${esc(nameOf(CH))}</span></div><div class="chips" style="margin-top:8px;align-items:center"><span class="mut">⏳ Disappearing</span>${TTLS.map(t=>`<button data-a="ttl" data-v="${t[0]}" class="${ttlOf(CH)===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>
+return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button>${av(CH)}<span class="nm" data-a="user" data-u="${esc(CH)}" style="flex:1">${esc(nameOf(CH))}</span><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="audio" aria-label="Audio call">📞</button><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="video" aria-label="Video call">📹</button></div><div class="chips" style="margin-top:8px;align-items:center"><span class="mut">⏳ Disappearing</span>${TTLS.map(t=>`<button data-a="ttl" data-v="${t[0]}" class="${ttlOf(CH)===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>
 <div class="card" id="msgs" data-u="${esc(CH)}" style="max-height:55vh;overflow-y:auto">${L.map(m=>`<div style="display:flex;justify-content:${mine(m)?'flex-end':'flex-start'};margin-bottom:6px"><span data-a="mact" data-id="${m.id}" style="cursor:pointer;max-width:80%;padding:8px 12px;border-radius:14px;word-break:break-word;background:${mine(m)?'var(--p)':'var(--bg)'};color:${mine(m)?'var(--pi)':'var(--ink)'}">${rpQ(m)}${m.img?`<img src="${esc(m.img)}" style="max-width:100%;border-radius:10px;display:block;margin-bottom:4px" alt="Photo">`:''}${m.reel?`<div data-a="rview" data-u="${esc(m.reel.uid)}" style="border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:4px;background:var(--s);color:var(--ink);cursor:pointer"><b>🎬 Reel by ${esc(nameOf(m.reel.uid))}</b><div>${esc(m.reel.caption||'')}</div></div>`:''}${m.post?`<div style="border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:4px;background:var(--s);color:var(--ink)"><b>${esc(nameOf(m.post.uid))}</b><div>${esc(m.post.text)}${m.post.img?' 📷':''}</div></div>`:''}${m.audio?`<div data-vm="${m.id}" data-d="${+m.dur||0}" style="display:flex;gap:10px;align-items:center;min-width:110px"><button class="ab" data-a="vplay" data-id="${m.id}" aria-label="Play voice message" style="color:inherit"><b>▶</b></button>🎤 <span>${mmss(+m.dur||0)}</span></div>`:''}${m.once?(mine(m)?`<i>① View once photo · ${m.vo?'sent':'opened'}</i>`:m.vo?`<button class="ab" data-a="vopen" data-id="${m.id}" style="color:inherit">① Tap to view photo once</button>`:'<i>① Photo opened</i>'):''}${m.img||m.audio||m.once?'':esc(m.text)}${m.exp?' <small style="opacity:.7">⏳</small>':''}${mine(m)?` <small style="opacity:.7">${rs>=tm(m)?'✓✓':'✓'}</small>`:''}</span></div>${rxHTML(m)}${MA===m.id?`<div class="rx" style="justify-content:${mine(m)?'flex-end':'flex-start'}">${RX.map(e=>`<button class="${(m.r||{})[user.uid]===e?'on':''}" data-a="react" data-id="${m.id}" data-e="${e}" style="font-size:18px">${e}</button>`).join('')}</div><div class="ev-i" style="justify-content:${mine(m)?'flex-end':'flex-start'};margin:-2px 0 6px"><button class="ab" data-a="mrep" data-id="${m.id}">↩ Reply</button>${mine(m)?`<button class="ab" data-a="mdel" data-id="${m.id}">🗑 Unsend</button>`:''}</div>`:''}`).join('')||'<div class="empty">Say hi 👋</div>'}</div>
 ${RPL?`<div class="ev-i" style="padding:4px 2px;color:inherit">↩ Replying to ${esc(nameOf(RPL.u))}: ${esc(RPL.t)} <button class="ab" data-a="mrx">✕</button></div>`:''}<div class="row" style="align-items:center"><label class="ico" style="cursor:pointer">📷<input type="file" id="mfile" accept="image/*" hidden></label><button class="ico" data-a="vonce" aria-pressed="${VO}" aria-label="View once photo" style="${VO?'background:var(--p);color:var(--pi);border-radius:50%':''}">①</button><input class="in" id="mi" maxlength="500" placeholder="Message" style="margin:0"><button class="ico" id="mic" aria-label="Hold to record a voice message">🎤</button><button class="btn" data-a="msend">Send</button></div><div class="mut" id="vst" role="status">${esc(VNOTE)}</div>${VO?'<div class="mut">View once is on: the next photo can be opened only one time.</div>':''}`}
 const l=chats.slice().sort((a,b)=>tm(b)-tm(a)).map(c=>({c,o:(c.members||[]).find(x=>x!==user.uid)})).filter(x=>x.o&&!hid(x.o));
-return l.length?l.map(({c,o})=>`<div class="card row" style="cursor:pointer;align-items:center" data-a="msg" data-u="${esc(o)}">${av(o)}<div style="flex:1;min-width:0"><b>${esc(nameOf(o))}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last||'')}</div></div><span class="mut">${ago(tm(c))}</span></div>`).join(''):'<div class="empty">No chats yet. Open someone’s profile and tap Message.</div>'}
+return chatTop()+(l.length?l.map(({c,o})=>`<div class="card row" style="cursor:pointer;align-items:center" data-a="msg" data-u="${esc(o)}">${av(o)}<div style="flex:1;min-width:0"><b>${esc(nameOf(o))}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last||'')}</div></div><span class="mut">${ago(tm(c))}</span></div>`).join(''):(groups.length?'':'<div class="empty">No chats yet. Open someone’s profile and tap Message.</div>'))}
 const hasPw=()=>user.providerData.some(p=>p.providerId==='password');
 function loginCard(){const o=V.acc,B=(k,l)=>`<button class="${o===k?'btn':'btn ghost'}" data-a="acc" data-m="${k}">${l}</button>`;
 if(!hasPw())return'<div class="card"><h3 style="margin:0 0 8px">Email and password</h3><div class="mut">You sign in with Google, so your email and password are managed in your Google account.</div></div>';
@@ -776,7 +801,7 @@ ${mineHTML()}
 const active=()=>stories.filter(s=>Date.now()-tm(s)<864e5&&(s.uid===user.uid||(canSee(s.uid)&&(!s.cf||s.cf.includes(user.uid)))));
 function storiesHTML(){const fl=me().following||[],by={};active().filter(s=>(s.uid===user.uid||fl.includes(s.uid))&&canSee(s.uid)).forEach(s=>(by[s.uid]=by[s.uid]||[]).push(s));
 const ids=Object.keys(by).sort((a,b)=>a===user.uid?-1:b===user.uid?1:0);
-return`<div class="strip"><label class="st"><span class="av add">+</span><small>Add story</small><input type="file" id="sfile" accept="image/*" hidden></label>${ids.map(u=>`<button class="st" data-a="story" data-u="${esc(u)}">${av(u,'ring'+(by[u].every(s=>s.cf)?' cf':''))}<small>${esc(u===user.uid?'You':nameOf(u))}</small></button>`).join('')}<span class="mut" id="sprog"></span></div>`}
+return`<div class="strip"><label class="st"><span class="av add">+</span><small>Add story</small><input type="file" id="sfile" accept="image/*" hidden></label>${liveBubbles()}${ids.map(u=>`<button class="st" data-a="story" data-u="${esc(u)}">${av(u,'ring'+(by[u].every(s=>s.cf)?' cf':''))}<small>${esc(u===user.uid?'You':nameOf(u))}</small></button>`).join('')}<span class="mut" id="sprog"></span></div>`}
 function nextStory(){if(!SV)return;SV.show=false;SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()}
 function showStory(){clearTimeout(svT);const el=$('sv');if(!SV){stopSA();el.innerHTML='';el.style.display='none';return}
 const s=SV.l[SV.i],mine=s.uid===user.uid,lk=(s.likes||[]).includes(user.uid),cm=s.comments||[];el.style.display='flex';
@@ -876,7 +901,7 @@ unsubs.push(fs.collection('notifs').where('to','==',user.uid).limit(60).onSnapsh
 unsubs.push(fs.collection('users').limit(300).onSnapshot(sn=>{users={};sn.forEach(d=>users[d.id]={id:d.id,...d.data()});syncReq();render()},e=>{V.msg='Users: '+e.message;render()}));
 unsubs.push(()=>{if(postUn){postUn();postUn=null}});PLIM=20;subPosts();
 unsubs.push(fs.collection('highlights').orderBy('time','desc').limit(200).onSnapshot(sn=>{highlights=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('highlights:',e.message)));
-if(isAdmin())unsubs.push(fs.collection('reports').orderBy('time','desc').limit(100).onSnapshot(sn=>{reports=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('reports:',e.message)))}
+if(isAdmin())unsubs.push(fs.collection('reports').orderBy('time','desc').limit(100).onSnapshot(sn=>{reports=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('reports:',e.message)));fxSync()}
 function sendC(id){const i=$('ci'+id),t=i.value.trim();if(!t)return;i.value='';
 const rp=RP&&RP.k==='post'&&RP.id===id?RP:null;RP=null;
 fs.collection('posts').doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({uid:user.uid,text:t,t:Date.now(),id:nid(),...(rp?{p:rp.c}:{})})}).then(()=>{const p=posts.find(x=>x.id===id);if(p){notify(p.uid,'comment');mentionNotify(t,p.uid);if(rp&&rp.u&&rp.u!==p.uid)notify(rp.u,'creply')}}).catch(e=>alert('Comment failed: '+e.message))}
@@ -1218,9 +1243,259 @@ await sendMsg(to,once?{text:'📷 View once photo',once:true,vo:await imgData(f)
 else if(e.target.id==='sfile'){try{if(!user.emailVerified)throw new Error('Verify your email first.');
 await seOpen(f);e.target.value='';V.msg=''}catch(err){V.msg=err.message}render()}});
 
+/* ===== v24: group chat ===== */
+let groups=[],GC=null,gmsgs=[],gUn=null,GMA=null,GRP=null,GM=null;
+const GMAX=12;
+const gOf=id=>groups.find(g=>g.id===id);
+const gAv=g=>{const m=(g.members||[]).filter(x=>x!==user.uid&&users[x]).slice(0,2);return`<span class="gav">${m.length?m.map(u=>av(u)).join(''):av(user.uid)}</span>`};
+const canMsg=u=>{const sm=users[u]?.set?.msg;return!(sm==='none'||(sm==='fol'&&!(users[u].following||[]).includes(user.uid)))};
+const isGAdmin=g=>!!g&&(g.admins||[]).includes(user.uid);
+function chatTop(){const rows=groups.slice().sort((a,b)=>tm(b)-tm(a)).map(g=>`<div class="card row" style="cursor:pointer;align-items:center" data-a="gopen" data-id="${g.id}">${gAv(g)}<div style="flex:1;min-width:0"><b>${esc(g.name||'Group')}</b>${g.call&&Date.now()-(g.call.t||0)<108e5?' <span class="lvb">CALL</span>':''}<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.last||'')}</div></div><span class="mut">${ago(tm(g))}</span></div>`).join('');
+return`<div class="row" style="align-items:center;margin-bottom:10px"><b style="flex:1;font-size:18px">Messages</b><button class="btn ghost" data-a="gnew">🙋 New group</button></div>${rows}`}
+function groupConv(){const g=gOf(GC);
+if(!g)return'<div class="card"><button class="ab" data-a="cback" aria-label="Back">←</button><div class="empty">This group isn’t available.</div></div>';
+const mine=m=>m.from===user.uid,mem=g.members||[],L=gmsgs.filter(m=>m.sys||!hid(m.from)),call=g.call&&Date.now()-(g.call.t||0)<108e5&&!(CALL&&CALL.id===g.call.id)?g.call:null;
+const bub=m=>{if(m.sys)return`<div class="mut" style="text-align:center;margin:6px 0;font-size:13px">${esc(m.text)}</div>`;const mn=mine(m);
+return`<div style="display:flex;flex-direction:column;align-items:${mn?'flex-end':'flex-start'};margin-bottom:6px">${mn?'':`<span class="mut" style="font-size:12px;margin:0 6px 2px">${esc(nameOf(m.from))}</span>`}<span data-a="gmact" data-id="${m.id}" style="cursor:pointer;max-width:80%;padding:8px 12px;border-radius:14px;word-break:break-word;background:${mn?'var(--p)':'var(--bg)'};color:${mn?'var(--pi)':'var(--ink)'}">${rpQ(m)}${m.img?`<img src="${esc(m.img)}" style="max-width:100%;border-radius:10px;display:block" alt="Photo">`:esc(m.text)}</span>${rxHTML(m)}${GMA===m.id?`<div class="rx" style="justify-content:${mn?'flex-end':'flex-start'}">${RX.map(e=>`<button class="${(m.r||{})[user.uid]===e?'on':''}" data-a="greact" data-id="${m.id}" data-e="${e}" style="font-size:18px">${e}</button>`).join('')}</div><div class="ev-i" style="justify-content:${mn?'flex-end':'flex-start'};margin:-2px 0 6px"><button class="ab" data-a="gmrep" data-id="${m.id}">↩ Reply</button>${mn||isGAdmin(g)?`<button class="ab" data-a="gmdel" data-id="${m.id}">🗑 ${mn?'Unsend':'Delete'}</button>`:''}</div>`:''}</div>`};
+return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button><div data-a="ginfo" style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;cursor:pointer">${gAv(g)}<div style="min-width:0"><b>${esc(g.name||'Group')}</b><div class="mut" style="font-size:12px">${mem.length} members</div></div></div><button class="ico" data-a="gcall" data-k="audio" aria-label="Group audio call">📞</button><button class="ico" data-a="gcall" data-k="video" aria-label="Group video call">📹</button></div>${call?`<div class="callbar"><span>${esc(nameOf(call.host))} started a group ${call.kind} call</span><button class="btn" data-a="gjoin">Join</button></div>`:''}</div>
+<div class="card" id="msgs" data-u="g:${g.id}" style="max-height:55vh;overflow-y:auto">${L.map(bub).join('')||'<div class="empty">Say hi 👋</div>'}</div>
+${GRP?`<div class="ev-i" style="padding:4px 2px;color:inherit">↩ Replying to ${esc(nameOf(GRP.u))}: ${esc(GRP.t)} <button class="ab" data-a="gmrx">✕</button></div>`:''}<div class="row" style="align-items:center"><label class="ico" style="cursor:pointer">📷<input type="file" id="gfile" accept="image/*" hidden></label><input class="in" id="gi" maxlength="500" placeholder="Message group" style="margin:0"><button class="btn" data-a="gsend">Send</button></div>`}
+function gOpen(id){closeChat();GC=id;V.t='chat';gmsgs=[];GMA=null;GRP=null;
+gUn=fs.collection('groups').doc(id).collection('messages').orderBy('time','asc').limitToLast(100).onSnapshot(sn=>{gmsgs=sn.docs.map(d=>({id:d.id,...d.data()}));markChat(id);render()},e=>{V.msg='Group: '+e.message;render()});render()}
+function closeGroup(){if(gUn){gUn();gUn=null}GC=null;gmsgs=[];GMA=null;GRP=null}
+async function gSend(d,last){const ts=FV().serverTimestamp(),ref=fs.collection('groups').doc(GC);
+await ref.collection('messages').add({from:user.uid,time:ts,text:'',...d});
+await ref.update({last:(last||d.text||'Photo').slice(0,60),lf:user.uid,time:ts})}
+async function gSys(id,text){await fs.collection('groups').doc(id).collection('messages').add({from:user.uid,time:FV().serverTimestamp(),sys:true,text})}
+/* ----- group modal (create / info / add) ----- */
+function showGM(){let el=$('gm');if(!el){el=document.createElement('div');el.id='gm';document.body.appendChild(el)}
+if(!GM){el.style.display='none';el.innerHTML='';return}el.style.display='flex';
+const box=h=>`<div class="card" style="width:100%;max-width:420px;max-height:80vh;overflow:auto;margin:0">${h}</div>`;
+if(GM.k==='info'){const g=gOf(GM.id);if(!g){GM=null;showGM();return}const adm=isGAdmin(g),own=g.owner===user.uid;
+el.innerHTML=box(`<div class="row" style="align-items:center"><b style="flex:1">${esc(g.name||'Group')}</b>${adm?'<button class="ab" data-a="grename" aria-label="Rename">✏️</button>':''}<button class="ab" data-a="gmclose">✕</button></div><div class="mut" style="margin:4px 0 8px">${(g.members||[]).length} members</div>${(g.members||[]).map(u=>`<div class="row" style="align-items:center;padding:6px 0">${av(u)}<span style="flex:1;min-width:0">${esc(nameOf(u))}${u===user.uid?' (you)':''}${(g.admins||[]).includes(u)?' <span class="mut">· admin</span>':''}</span>${adm&&u!==user.uid&&!(g.admins||[]).includes(u)?`<button class="ab" data-a="gadmin" data-u="${esc(u)}">Make admin</button>`:''}${adm&&u!==user.uid&&u!==g.owner?`<button class="ab" data-a="grm" data-u="${esc(u)}" aria-label="Remove">✕</button>`:''}</div>`).join('')}${adm&&(g.members||[]).length<GMAX?'<button class="btn ghost" style="margin-top:8px" data-a="gaddp">🙋 Add people</button>':''}<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn ghost" data-a="gleave" style="color:var(--red);border-color:var(--red)">Leave group</button>${own?'<button class="btn ghost" data-a="gdelete" style="color:var(--red);border-color:var(--red)">Delete group</button>':''}</div>`);return}
+const add=GM.k==='add',g=add?gOf(GM.id):null,have=new Set(g?g.members:[]);
+el.innerHTML=box(`<div class="row" style="align-items:center"><b style="flex:1">${add?'Add people':'New group'}</b><button class="ab" data-a="gmclose">✕</button></div>${add?'':`<input class="in" id="gmname" maxlength="30" placeholder="Group name (optional)" value="${esc(GM.name||'')}">`}<input class="in" id="gmq" placeholder="Search people" value="${esc(GM.q||'')}"><div id="gml" style="max-height:40vh;overflow:auto"></div><button class="btn" style="margin-top:10px;width:100%" data-a="${add?'gaddok':'gcreate'}" id="gmgo"></button>`);
+gmList(have)}
+function gmList(have){const q=(GM.q||'').toLowerCase(),fl=me().following||[],fo=new Set(followersOf(user.uid).map(x=>x.id));
+const l=Object.values(users).filter(u=>u.id!==user.uid&&!u.suspended&&!hid(u.id)&&canMsg(u.id)&&!(have&&have.has(u.id))&&(!q||(u.name||'').includes(q))).sort((a,b)=>((fl.includes(b.id)||fo.has(b.id))?1:0)-((fl.includes(a.id)||fo.has(a.id))?1:0)).slice(0,40);
+$('gml').innerHTML=l.map(u=>`<div class="row" style="align-items:center;padding:6px 0;cursor:pointer" data-a="gpick" data-u="${esc(u.id)}">${av(u.id)}<span style="flex:1">${esc(u.name)}</span><span class="btn ${GM.sel.has(u.id)?'':'ghost'}" style="padding:4px 12px;pointer-events:none">${GM.sel.has(u.id)?'Added':'Add'}</span></div>`).join('')||'<div class="empty">No people found.</div>';
+const go=$('gmgo');if(go){go.textContent=(GM.k==='add'?'Add ':'Create group · ')+GM.sel.size;go.disabled=!GM.sel.size}}
+async function gCreate(){const ids=[...GM.sel];if(!ids.length)throw new Error('Pick at least one person.');if(!user.emailVerified)throw new Error('Verify your email first.');
+if(ids.length+1>GMAX)throw new Error('A group can have at most '+GMAX+' members.');
+const name=(GM.name||'').trim().slice(0,30)||[user.uid,...ids].slice(0,3).map(nameOf).join(', ');if(isBad(name))throw new Error('Please choose a different group name.');
+const ref=fs.collection('groups').doc(),ts=FV().serverTimestamp();
+await ref.set({name,members:[user.uid,...ids],admins:[user.uid],owner:user.uid,last:'Group created',lf:user.uid,time:ts,created:ts});
+await ref.collection('messages').add({from:user.uid,time:ts,sys:true,text:nameOf(user.uid)+' created the group'});
+ids.forEach(u=>notify(u,'gadd'));GM=null;showGM();gOpen(ref.id)}
+async function gWipe(id){const col=fs.collection('groups').doc(id).collection('messages');for(let i=0;i<6;i++){const sn=await col.limit(300).get();if(sn.empty)break;const b=fs.batch();sn.docs.forEach(d=>b.delete(d.ref));await b.commit()}}
+async function gAct(a,b,id){const g=gOf(GM&&GM.id||GC);
+if(a==='gnew'){GM={k:'new',sel:new Set(),q:'',name:''};showGM()}
+else if(a==='gmclose'){GM=null;showGM()}
+else if(a==='gpick'){const u=b.dataset.u;if(GM.sel.has(u))GM.sel.delete(u);else{const cap=GM.k==='add'?GMAX-(g?g.members.length:0):GMAX-1;if(GM.sel.size>=cap)throw new Error('Group size limit reached ('+GMAX+').');GM.sel.add(u)}gmList(GM.k==='add'&&g?new Set(g.members):null)}
+else if(a==='gcreate'){await gCreate()}
+else if(a==='gopen'){gOpen(id)}
+else if(a==='ginfo'){GM={k:'info',id:GC,sel:new Set()};showGM()}
+else if(a==='gaddp'){GM={k:'add',id:GM.id,sel:new Set(),q:''};showGM()}
+else if(a==='gaddok'){if(!g||!GM.sel.size)return;const ids=[...GM.sel];await fs.collection('groups').doc(g.id).update({members:FV().arrayUnion(...ids)});await gSys(g.id,nameOf(user.uid)+' added '+ids.map(nameOf).join(', '));ids.forEach(u=>notify(u,'gadd'));GM={k:'info',id:g.id,sel:new Set()};showGM()}
+else if(a==='grename'){const n=(prompt('Group name',g.name||'')||'').trim().slice(0,30);if(!n)return;if(isBad(n))throw new Error('Please choose a different group name.');await fs.collection('groups').doc(g.id).update({name:n});await gSys(g.id,nameOf(user.uid)+' renamed the group to “'+n+'”')}
+else if(a==='gadmin'){await fs.collection('groups').doc(g.id).update({admins:FV().arrayUnion(b.dataset.u)});await gSys(g.id,nameOf(b.dataset.u)+' is now an admin')}
+else if(a==='grm'){const u=b.dataset.u;if(!confirm('Remove '+nameOf(u)+' from the group?'))return;await gSys(g.id,nameOf(user.uid)+' removed '+nameOf(u));await fs.collection('groups').doc(g.id).update({members:FV().arrayRemove(u),admins:FV().arrayRemove(u)})}
+else if(a==='gleave'){if(!confirm('Leave this group?'))return;const others=(g.members||[]).filter(x=>x!==user.uid);
+if(isGAdmin(g)&&!(g.admins||[]).some(x=>x!==user.uid)&&others.length)throw new Error('You are the only admin. Make someone else admin first.');
+await gSys(g.id,nameOf(user.uid)+' left');await fs.collection('groups').doc(g.id).update({members:FV().arrayRemove(user.uid),admins:FV().arrayRemove(user.uid)});GM=null;showGM();closeChat();render()}
+else if(a==='gdelete'){if(!confirm('Delete this group for everyone? Messages will be removed.'))return;const gid=g.id;GM=null;showGM();closeChat();await gWipe(gid);await fs.collection('groups').doc(gid).delete();render()}
+else if(a==='gsend'){const i=$('gi'),t=i.value.trim();if(!t||!g)return;if(!user.emailVerified)throw new Error('Verify your email first.');i.value='';if(isBad(t)){await strike();return}const rp=GRP;GRP=null;await gSend({text:t,...(rp?{rp}:{})});render()}
+else if(a==='gmact'){GMA=GMA===id?null:id;render()}
+else if(a==='gmrx'){GRP=null;render()}
+else if(a==='gmrep'){const m=gmsgs.find(x=>x.id===id);if(m){GRP={u:m.from,t:(m.img?'Photo':m.text||'').slice(0,60)};GMA=null;render();if($('gi'))$('gi').focus()}}
+else if(a==='gmdel'){await fs.collection('groups').doc(GC).collection('messages').doc(id).delete();GMA=null;render()}
+else if(a==='greact'||(a==='react'&&GC)){if(!GC)return;const m=gmsgs.find(x=>x.id===id);if(!m)return;const e2=b.dataset.e,on=(m.r||{})[user.uid]===e2;GMA=null;await fs.collection('groups').doc(GC).collection('messages').doc(id).update({['r.'+user.uid]:on?FV().delete():e2});render()}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(!/^(gnew|gmclose|gpick|gcreate|gopen|ginfo|gaddp|gaddok|grename|gadmin|grm|gleave|gdelete|gsend|gmact|gmrx|gmrep|gmdel|greact)$/.test(a)&&!(a==='react'&&GC))return;
+try{await gAct(a,b,b.dataset.id)}catch(err){V.msg=err.message||String(err);alert(V.msg);render()}});
+document.addEventListener('input',e=>{if(!GM)return;if(e.target.id==='gmq'){GM.q=e.target.value;gmList(GM.k==='add'&&gOf(GM.id)?new Set(gOf(GM.id).members):null)}if(e.target.id==='gmname')GM.name=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gi'){const s=document.querySelector('[data-a=gsend]');if(s)s.click()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='gfile'||!GC)return;const f=e.target.files?.[0];if(!f)return;try{if(!user.emailVerified)throw new Error('Verify your email first.');await gSend({img:await photo(f)},'Photo');e.target.value='';render()}catch(err){V.msg=err.message;render()}});
+/* ===== v24: WebRTC engine (peer mesh, signaling through Firestore) ===== */
+/* STUN is enough on home Wi-Fi. For mobile data / strict NAT you need a TURN relay: add one below (see CALLS_SETUP.md). */
+const ICE_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478','stun:stun.relay.metered.ca:80']},
+{urls:'turn:global.relay.metered.ca:80',username:'e82d587a9b410abe14251fd0',credential:'HLMZaTBhsRO24LDc'},
+{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'e82d587a9b410abe14251fd0',credential:'HLMZaTBhsRO24LDc'},
+{urls:'turn:global.relay.metered.ca:443',username:'e82d587a9b410abe14251fd0',credential:'HLMZaTBhsRO24LDc'},
+{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'e82d587a9b410abe14251fd0',credential:'HLMZaTBhsRO24LDc'}
+];
+let WL=null;
+const wakeOn=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{WL=l}).catch(()=>{})}catch(e){}};
+const wakeOff=()=>{try{WL&&WL.release();WL=null}catch(e){}};
+async function getMedia(kind,facing,small){try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'?{facingMode:facing||'user',width:{ideal:small?480:640},height:{ideal:small?360:480},frameRate:{ideal:24,max:30}}:false})}catch(e){throw new Error(kind==='video'?'Camera and microphone permission is needed for video.':'Microphone permission is needed.')}}
+class Mesh{
+constructor(base,stream,opt){this.base=base;this.stream=stream;this.P={};this.early={};this.opt=opt||{};this.dead=false;
+this.un=base.collection('sig').where('to','==',user.uid).onSnapshot(sn=>{const a=[];sn.docChanges().forEach(c=>{if(c.type==='added')a.push({id:c.doc.id,...c.doc.data()})});a.sort((x,y)=>(x.n||0)-(y.n||0)).forEach(s=>this.onSig(s))},e=>console.warn('sig:',e.message))}
+mk(uid){this.drop(uid,true);const pc=new RTCPeerConnection({iceServers:ICE_SERVERS}),p={uid,pc,stream:new MediaStream(),q:Promise.resolve(),pend:this.early[uid]||[],rd:false,st:'new',tries:0};delete this.early[uid];this.P[uid]=p;
+if(this.stream)this.stream.getTracks().forEach(t=>pc.addTrack(t,this.stream));
+pc.ontrack=e=>{if(e.streams&&e.streams[0])p.stream=e.streams[0];else p.stream.addTrack(e.track);this.opt.onTrack&&this.opt.onTrack(uid,p.stream)};
+pc.onicecandidate=e=>{if(e.candidate)this.send(uid,'ice',e.candidate.toJSON())};
+pc.ondatachannel=e=>this.dch(p,e.channel);
+pc.onconnectionstatechange=()=>{if(this.P[uid]!==p)return;p.st=pc.connectionState;this.opt.onState&&this.opt.onState(uid,p.st);
+if(p.st==='connected'){clearTimeout(p.rt);p.tries=0;this.cap(p)}
+if(p.st==='failed'||p.st==='disconnected'){clearTimeout(p.rt);p.rt=setTimeout(()=>{if(this.dead||this.P[uid]!==p||pc.connectionState==='connected')return;
+if(p.tries>=2){this.opt.onLost&&this.opt.onLost(uid);return}const n=p.tries+1;if(this.opt.shouldOffer&&this.opt.shouldOffer(uid))this.offer(uid).then(()=>{if(this.P[uid])this.P[uid].tries=n})},p.st==='failed'?400:6000)}};
+return p}
+cap(p){const bps=this.opt.maxBps;if(!bps)return;p.pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){try{const q=s.getParameters();if(!q.encodings||!q.encodings.length)q.encodings=[{}];q.encodings[0].maxBitrate=bps;s.setParameters(q).catch(()=>{})}catch(e){}}})}
+dch(p,ch){p.dc=ch;ch.onopen=()=>{p.dcOpen=true;try{this.opt.getState&&ch.send(JSON.stringify(this.opt.getState()))}catch(e){}};ch.onmessage=e=>{try{this.opt.onPeerState&&this.opt.onPeerState(p.uid,JSON.parse(e.data))}catch(x){}}}
+bc(st){Object.values(this.P).forEach(p=>{if(p.dcOpen)try{p.dc.send(JSON.stringify(st))}catch(e){}})}
+send(uid,t,d){return this.base.collection('sig').add({from:user.uid,to:uid,t,d:JSON.stringify(d),n:Date.now(),time:FV().serverTimestamp()}).catch(()=>{})}
+async offer(uid){const p=this.mk(uid);if(!this.opt.noDC)this.dch(p,p.pc.createDataChannel('st'));try{const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);this.send(uid,'offer',{type:o.type,sdp:o.sdp})}catch(e){console.warn('offer',e)}}
+onSig(s){this.base.collection('sig').doc(s.id).delete().catch(()=>{});if(this.dead)return;let d=null;try{d=JSON.parse(s.d||'null')}catch(e){return}let p=this.P[s.from];
+if(s.t==='offer'){p=this.mk(s.from);p.q=p.q.then(async()=>{try{await p.pc.setRemoteDescription(d);p.rd=true;await this.flush(p);const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);this.send(s.from,'answer',{type:a.type,sdp:a.sdp})}catch(e){console.warn('answer',e)}})}
+else if(s.t==='answer'&&p){p.q=p.q.then(async()=>{try{await p.pc.setRemoteDescription(d);p.rd=true;await this.flush(p)}catch(e){console.warn('setAnswer',e)}})}
+else if(s.t==='ice'){if(!p){(this.early[s.from]=this.early[s.from]||[]).push(d);return}p.q=p.q.then(async()=>{if(p.rd){try{await p.pc.addIceCandidate(d)}catch(e){}}else p.pend.push(d)})}}
+async flush(p){for(const c of p.pend.splice(0)){try{await p.pc.addIceCandidate(c)}catch(e){}}}
+drop(uid,quiet){const p=this.P[uid];if(!p)return;delete this.P[uid];clearTimeout(p.rt);try{p.dc&&p.dc.close()}catch(e){}try{p.pc.close()}catch(e){}if(!quiet&&this.opt.onDrop)this.opt.onDrop(uid)}
+swapVideo(track){Object.values(this.P).forEach(p=>{const s=p.pc.getSenders().find(x=>x.track&&x.track.kind==='video');if(s)s.replaceTrack(track).catch(()=>{})})}
+close(){this.dead=true;this.un&&this.un();Object.keys(this.P).forEach(u=>this.drop(u,true))}}
+/* ===== v24: audio / video calls (1-1 and group) ===== */
+let CALL=null,INC=null,lives=[],RT_AC=null,RT_TM=0;
+const CMAXV=6,CMAXA=8,CALLCAP=k=>k==='video'?CMAXV:CMAXA;
+function ring(kind){ringStop();try{RT_AC=RT_AC||new(window.AudioContext||window.webkitAudioContext)();if(RT_AC.resume)RT_AC.resume();const beep=()=>{const o=RT_AC.createOscillator(),g=RT_AC.createGain(),t=RT_AC.currentTime;o.frequency.value=kind==='in'?520:440;o.connect(g);g.connect(RT_AC.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.start(t);o.stop(t+.75);if(kind==='in'&&navigator.vibrate)navigator.vibrate([300,150,300])};beep();RT_TM=setInterval(beep,2200)}catch(e){}}
+function ringStop(){if(RT_TM){clearInterval(RT_TM);RT_TM=0}}
+const callName=C=>{const g=C.gid&&gOf(C.gid);return g?g.name||'Group call':nameOf((C.members||[]).find(x=>x!==user.uid)||C.host)};
+async function callStart(o){if(CALL||INC||LIVE)throw new Error('You are already in a call or live.');if(!user.emailVerified)throw new Error('Verify your email first.');
+if(!window.RTCPeerConnection||!navigator.mediaDevices)throw new Error('Calls are not supported on this browser.');
+const kind=o.kind,members=[...new Set(o.members)].slice(0,GMAX),stream=await getMedia(kind,'user',members.length>2),ref=fs.collection('calls').doc();
+const d={host:user.uid,kind,gid:o.gid||'',members,joined:[user.uid],ring:members.filter(x=>x!==user.uid),status:'ringing',time:FV().serverTimestamp()};
+try{await ref.set(d)}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+if(o.gid)fs.collection('groups').doc(o.gid).update({call:{id:ref.id,kind,host:user.uid,t:Date.now()}}).catch(()=>{});
+callBegin(ref.id,ref,{...d,time:null},stream,true)}
+async function callJoin(id){if(CALL||LIVE)throw new Error('You are already in a call or live.');if(!user.emailVerified)throw new Error('Verify your email first.');
+const ref=fs.collection('calls').doc(id),s=await ref.get();if(!s.exists)throw new Error('This call has ended.');const d={id,...s.data()};
+if((d.joined||[]).length>=CALLCAP(d.kind))throw new Error('This call is full.');
+ringStop();const stream=await getMedia(d.kind,'user',(d.members||[]).length>2);INC=null;callBegin(id,ref,d,stream,false);
+await ref.update({joined:FV().arrayUnion(user.uid),ring:FV().arrayRemove(user.uid),status:'live'})}
+function callBegin(id,ref,d,stream,host){wakeOn();
+const C=CALL={id,ref,kind:d.kind,gid:d.gid||'',host:d.host,members:d.members||[],group:(d.members||[]).length>2||!!d.gid,joined:new Set(d.joined||[]),stream,mic:true,cam:d.kind==='video',facing:'user',t0:0,live:false,ps:{},ended:false,built:false};
+C.mesh=new Mesh(ref,stream,{shouldOffer:u=>user.uid>u,getState:()=>({mic:C.mic,cam:C.cam}),maxBps:C.group?280000:900000,onTrack:()=>callTiles(),onState:()=>callTiles(),onPeerState:(u,s)=>{C.ps[u]=s;callTiles()},onLost:u=>{const p=C.mesh.P[u];if(p)p.st='failed';callTiles()}});
+C.un=ref.onSnapshot(sn=>{if(CALL!==C||C.ended)return;if(!sn.exists){callEnd('ended');return}const dd=sn.data(),j=new Set(dd.joined||[]);C.members=dd.members||C.members;
+C.joined.forEach(u=>{if(u!==user.uid&&!j.has(u))C.mesh.drop(u)});C.joined=j;
+if(j.has(user.uid))j.forEach(u=>{if(u!==user.uid&&!C.mesh.P[u]&&user.uid>u)C.mesh.offer(u)});
+if(!C.live&&j.size>1){C.live=true;C.t0=Date.now();ringStop();clearTimeout(C.to)}
+if(C.live&&j.size<=1&&!C.group){callEnd('ended');return}
+if(!C.live&&!C.group&&host&&!(dd.ring||[]).length&&j.size<=1){callEnd('declined');return}
+callUI()},e=>console.warn('call:',e.message));
+if(host){ring('out');C.to=setTimeout(()=>{if(C.live||CALL!==C)return;if(C.group){C.ref.update({ring:[]}).catch(()=>{});callUI()}else callEnd('noanswer')},45000)}
+C.tk=setInterval(callTick,1000);callUI()}
+async function callEnd(why){const C=CALL;if(!C||C.ended)return;C.ended=true;clearInterval(C.tk);clearTimeout(C.to);ringStop();wakeOff();
+const dur=C.live?Math.round((Date.now()-C.t0)/1000):0,other=(C.members||[]).find(x=>x!==user.uid);
+try{C.un&&C.un()}catch(e){}try{C.mesh.close()}catch(e){}C.stream.getTracks().forEach(t=>t.stop());CALL=null;callUI();render();
+const lbl=(C.kind==='video'?'Video':'Audio')+' call';
+try{let last=false;await fs.runTransaction(async t=>{const s=await t.get(C.ref);if(!s.exists)return;const j=(s.data().joined||[]).filter(x=>x!==user.uid);if(j.length)t.update(C.ref,{joined:j});else{t.delete(C.ref);last=true}});
+if(last&&C.gid)fs.collection('groups').doc(C.gid).update({call:FV().delete()}).catch(()=>{});
+if(!C.group){if(C.host===user.uid&&!C.live&&other){await sendMsg(other,{text:(why==='declined'?'Declined ':'Missed ')+lbl.toLowerCase()});if(why!=='declined')notify(other,'mcall')}else if(C.live&&last&&other)await sendMsg(other,{text:lbl+' · '+mmss(dur)})}
+else if(last&&C.live&&C.gid)await gSys(C.gid,'Group '+lbl.toLowerCase()+' ended · '+mmss(dur))}catch(e){console.warn('callEnd',e.message)}
+if(why==='noanswer'){V.msg='No answer.';render()}else if(why==='declined'){V.msg='Call declined.';render()}}
+function fxCalls(sn){const l=sn.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.host!==user.uid&&(c.ring||[]).includes(user.uid)&&!hid(c.host)&&Date.now()-(c.time&&c.time.toMillis?c.time.toMillis():Date.now())<6e4),c=l[0];
+if(c&&!CALL&&!LIVE&&(!INC||INC.id!==c.id)){INC=c;ring('in');if(document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('Incoming '+c.kind+' call',{body:callName(c)})}catch(e){}callUI()}
+else if(INC&&!l.some(x=>x.id===INC.id)){INC=null;ringStop();callUI()}}
+function callTick(){const C=CALL;if(!C)return;const s=$('cls');if(s)s.textContent=C.live?mmss((Date.now()-C.t0)/1000)+(C.group?' · '+C.joined.size+' in call':''):(C.host===user.uid?'Calling…':'Connecting…')}
+function callTiles(){const C=CALL,g=$('clg');if(!C||!g)return;const peers=[...C.joined].filter(u=>u!==user.uid);
+[...g.children].forEach(t=>{if(!peers.includes(t.dataset.u))t.remove()});
+peers.forEach(u=>{let t=[...g.children].find(x=>x.dataset.u===u);if(!t){t=document.createElement('div');t.className='cl-t';t.dataset.u=u;t.innerHTML='<video autoplay playsinline></video><span class="ct-av"></span><span class="cl-n"></span>';g.appendChild(t)}
+const p=C.mesh.P[u],v=t.querySelector('video'),ps=C.ps[u]||{},on=C.kind==='video'&&ps.cam!==false&&p&&p.stream&&p.stream.getVideoTracks().length>0;
+if(p&&p.stream&&v.srcObject!==p.stream){v.srcObject=p.stream;v.play&&v.play().catch(()=>{})}
+v.classList.toggle('off',!on);const ca=t.querySelector('.ct-av'),want=on?'':av(u);if(ca.dataset.k!==(on?'v':'a')){ca.dataset.k=on?'v':'a';ca.innerHTML=want}
+const st=p?p.st:'new';t.querySelector('.cl-n').textContent=nameOf(u)+(ps.mic===false?' · muted':'')+(st==='failed'?' · connection lost':st==='connecting'||st==='new'?' · connecting…':'')});
+const n=peers.length;g.style.gridTemplateColumns='repeat('+(n>=3?2:1)+',1fr)';g.style.gridAutoRows='1fr'}
+function callUI(){let el=$('cl');if(!el){el=document.createElement('div');el.id='cl';document.body.appendChild(el)}
+if(!CALL&&!INC){el.style.display='none';el.innerHTML='';return}el.style.display='flex';
+if(!CALL){const c=INC,g=c.gid&&gOf(c.gid);el.dataset.m='in';el.innerHTML=`<div class="cl-in"><div class="pulse">${av(c.host)}</div><h2>${esc(g?g.name||'Group':nameOf(c.host))}</h2><div class="mut">${g?esc(nameOf(c.host))+' is starting a group ':'Incoming '}${c.kind} call…</div><div style="display:flex;gap:56px;margin-top:48px"><button class="cb end" data-a="cdecl" aria-label="Decline">📞</button><button class="cb ok" data-a="cacc" aria-label="Accept">${c.kind==='video'?'📹':'📞'}</button></div></div>`;return}
+const C=CALL;if(!C.built||el.dataset.m!=='on'){el.dataset.m='on';C.built=true;const vid=C.kind==='video';
+el.innerHTML=`<div class="cl-top"><div style="flex:1;min-width:0"><b>${esc(callName(C))}</b><small id="cls"></small></div></div><div class="cl-grid" id="clg"></div>${vid?'<div class="cl-me"><video id="clm" muted autoplay playsinline></video></div>':''}<div class="cl-bar"><button class="cb" data-a="cmic" id="cbm" aria-label="Mute">🎤</button>${vid?'<button class="cb" data-a="ccam" id="cbc" aria-label="Camera">📹</button><button class="cb" data-a="cflip" aria-label="Flip camera">🔄</button>':''}<button class="cb end" data-a="cend" aria-label="End call">📞</button></div>`;
+if(vid){const m=$('clm');m.srcObject=C.stream;m.play&&m.play().catch(()=>{})}}
+callTiles();callTick()}
+function callCtl(a){const C=CALL;if(!C)return;
+if(a==='cmic'){C.mic=!C.mic;C.stream.getAudioTracks().forEach(t=>t.enabled=C.mic);const b=$('cbm');b.classList.toggle('on',!C.mic);b.innerHTML=C.mic?'🎤':'🎙'}
+else if(a==='ccam'){C.cam=!C.cam;C.stream.getVideoTracks().forEach(t=>t.enabled=C.cam);const b=$('cbc');b.classList.toggle('on',!C.cam);b.innerHTML=C.cam?'📹':'📴';const m=$('clm');if(m)m.style.visibility=C.cam?'':'hidden'}
+if(a==='cmic'||a==='ccam')C.mesh.bc({mic:C.mic,cam:C.cam})}
+async function flipCam(S,swap){const nf=S.facing==='user'?'environment':'user';let ns;try{ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:nf},width:{ideal:640},height:{ideal:480}}})}catch(e){throw new Error('Could not switch the camera.')}
+const nt=ns.getVideoTracks()[0],old=S.stream.getVideoTracks()[0];nt.enabled=old?old.enabled:true;if(old){S.stream.removeTrack(old);old.stop()}S.stream.addTrack(nt);S.facing=nf;swap(nt)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(!/^(xcall|gcall|gjoin|cacc|cdecl|cmic|ccam|cflip|cend)$/.test(a))return;
+try{if(a==='xcall'){const u=b.dataset.u;if(!users[u]||hid(u))throw new Error('You can’t call this user.');if(!canMsg(u))throw new Error('This user doesn’t accept messages or calls.');await callStart({kind:b.dataset.k,members:[user.uid,u]})}
+else if(a==='gcall'){const g=gOf(GC);if(!g)return;if(g.call&&Date.now()-(g.call.t||0)<108e5)return await callJoin(g.call.id);await callStart({kind:b.dataset.k,gid:g.id,members:g.members})}
+else if(a==='gjoin'){const g=gOf(GC);if(g&&g.call)await callJoin(g.call.id)}
+else if(a==='cacc'){const c=INC;if(!c)return;try{await callJoin(c.id)}catch(err){fs.collection('calls').doc(c.id).update({ring:FV().arrayRemove(user.uid)}).catch(()=>{});throw err}}
+else if(a==='cdecl'){const c=INC;INC=null;ringStop();callUI();if(c)fs.collection('calls').doc(c.id).update({ring:FV().arrayRemove(user.uid)}).catch(()=>{})}
+else if(a==='cend'){await callEnd('ended')}
+else if(a==='cflip'){if(CALL)await flipCam(CALL,t=>{CALL.mesh.swapVideo(t);const m=$('clm');if(m){m.srcObject=CALL.stream;m.classList.toggle('back',CALL.facing==='environment')}})}
+else callCtl(a)}catch(err){INC=null;ringStop();callUI();V.msg=err.message||String(err);alert(V.msg);render()}});
+addEventListener('pagehide',()=>{if(CALL&&!CALL.ended)try{CALL.ref.update({joined:FV().arrayRemove(user.uid)})}catch(e){}if(LIVE&&LIVE.role==='view')try{LIVE.ref.update({viewers:FV().arrayRemove(user.uid)})}catch(e){}});
+/* ===== v24: live stream (host broadcasts to viewers over WebRTC) ===== */
+let LIVE=null;const MAXV=8,liveFresh=l=>!!l&&!!l.beat&&Date.now()-l.beat<12e4;
+const liveList=()=>lives.filter(l=>liveFresh(l)&&(l.host===user.uid?!!LIVE&&LIVE.role==='host':canSee(l.host)&&!hid(l.host)));
+const liveBubbles=()=>liveList().map(l=>`<button class="st" data-a="lvwatch" data-u="${esc(l.host)}">${av(l.host,'lv')}<small><span class="lvb">LIVE</span> ${esc(l.host===user.uid?'You':nameOf(l.host))}</small></button>`).join('');
+const liveStartHTML=()=>`<div class="mut" style="margin-bottom:8px">Go live with your camera. People who follow you see a LIVE ring on Home and can watch and comment. Works best for up to ${MAXV} viewers at a time.</div><input class="in" id="lvt" maxlength="60" placeholder="Add a title (optional)"><div class="tools"><button class="btn" data-a="lvstart">📡 Go live</button></div>`;
+async function liveStart(){if(LIVE||CALL||INC)throw new Error('Finish your current call or live first.');if(!user.emailVerified)throw new Error('Verify your email first.');
+if(!window.RTCPeerConnection||!navigator.mediaDevices)throw new Error('Live is not supported on this browser.');
+const title=(($('lvt')||{}).value||'').trim().slice(0,60);if(title&&isBad(title))throw new Error('Please choose a different title.');
+const stream=await getMedia('video','user',false),ref=fs.collection('lives').doc(user.uid),sid=nid();
+try{await ref.set({host:user.uid,title,sid,viewers:[],hearts:0,time:FV().serverTimestamp(),beat:Date.now()})}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+liveBegin('host',user.uid,ref,stream,sid);followersOf(user.uid).slice(0,30).forEach(f=>notify(f.id,'glive'))}
+async function liveWatch(h){if(LIVE&&LIVE.role==='host'&&h===user.uid){liveUI();return}if(LIVE||CALL||INC)throw new Error('Finish your current call or live first.');
+const ref=fs.collection('lives').doc(h),s=await ref.get();if(!s.exists||!liveFresh(s.data()))throw new Error('This live has ended.');const d=s.data();
+if((d.viewers||[]).length>=MAXV&&!(d.viewers||[]).includes(user.uid))throw new Error('This live is full right now.');
+liveBegin('view',h,ref,null,d.sid);await ref.update({viewers:FV().arrayUnion(user.uid)})}
+function liveBegin(role,host,ref,stream,sid){wakeOn();
+const L=LIVE={role,host,ref,stream,sid,msgs:[],viewers:[],mic:true,facing:'user',built:false,ended:false,title:'',hr:undefined,d:null,st:''};
+if(role==='host'){L.mesh=new Mesh(ref,stream,{noDC:true,shouldOffer:()=>true,maxBps:450000});L.beat=setInterval(()=>ref.update({beat:Date.now()}).catch(()=>{}),25000)}
+else{L.mesh=new Mesh(ref,null,{onTrack:(u,s)=>liveVideo(s),onState:(u,st)=>{L.st=st;liveStatus()}});L.chk=setInterval(()=>{if(L.d&&!liveFresh(L.d))liveFinish('ended')},15000)}
+L.un=ref.onSnapshot(sn=>{if(LIVE!==L||L.ended)return;if(!sn.exists){liveFinish('ended');return}const d=sn.data();L.d=d;L.title=d.title||'';L.viewers=d.viewers||[];L.sid=d.sid;
+const hr=d.hearts||0;if(L.hr!==undefined&&hr>L.hr)liveHeart(Math.min(5,hr-L.hr));L.hr=hr;
+if(role==='host'){const v=new Set(L.viewers);Object.keys(L.mesh.P).forEach(u=>{if(!v.has(u))L.mesh.drop(u)});L.viewers.forEach(u=>{if(!L.mesh.P[u]&&Object.keys(L.mesh.P).length<MAXV&&!hid(u))L.mesh.offer(u)})}
+liveUI()},e=>console.warn('live:',e.message));
+L.cu=ref.collection('chat').orderBy('time','desc').limit(40).onSnapshot(sn=>{if(LIVE!==L)return;L.msgs=sn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.s===L.sid&&!hid(m.from)).sort((a,b)=>tm(a)-tm(b));liveChat()},e=>console.warn('livechat:',e.message));
+liveUI()}
+function liveVideo(s){const v=$('lvv');if(v&&s&&v.srcObject!==s){v.srcObject=s;v.play&&v.play().catch(()=>{})}liveStatus()}
+function liveStatus(){const L=LIVE,s=$('lvs');if(!L||!s)return;const v=$('lvv'),ok=L.role==='host'||(v&&v.srcObject&&v.srcObject.getVideoTracks().length>0&&L.st==='connected');
+s.textContent=L.role==='host'?(L.title||'You are live'):ok?(L.title||''):(L.st==='failed'?'Connection failed. Try again.':'Connecting to live…')}
+function liveChat(){const m=$('lvm');if(!m||!LIVE)return;m.innerHTML=LIVE.msgs.slice(-30).map(x=>`<p><b>${esc(nameOf(x.from))}</b> ${esc(x.t||'')}</p>`).join('');m.scrollTop=m.scrollHeight}
+function liveHeart(n){const el=$('lv');if(!el)return;for(let i=0;i<n;i++)setTimeout(()=>{const h=document.createElement('div');h.className='hrt';h.style.setProperty('--dx',(Math.random()*90-60)+'px');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';el.appendChild(h);setTimeout(()=>h.remove(),2300)},i*120)}
+function liveUI(){let el=$('lv');if(!el){el=document.createElement('div');el.id='lv';document.body.appendChild(el)}
+const L=LIVE;if(!L){el.style.display='none';el.innerHTML='';return}el.style.display='flex';
+if(!L.built){L.built=true;const h=L.role==='host';
+el.innerHTML=`<video class="lv-v${h?' me':''}" id="lvv" autoplay playsinline ${h?'muted':''}></video><div class="cl-top">${av(L.host)}<div style="flex:1;min-width:0"><b>${esc(h?'You':nameOf(L.host))} <span class="lvb">LIVE</span></b><small id="lvs"></small></div><span class="mut" id="lvc" style="color:#fff;display:flex;gap:4px;align-items:center"></span><button class="cb" style="width:40px;height:40px;flex:none" data-a="${h?'lvend':'lvleave'}" aria-label="${h?'End live':'Leave live'}">✕</button></div>
+<div class="lv-chat"><div class="lv-msgs" id="lvm"></div><div class="lv-in"><input id="lvi" maxlength="200" placeholder="Add a comment…">${h?'<button data-a="lvmic" id="lvmb" aria-label="Mute">🎤</button><button data-a="lvflip" aria-label="Flip camera">🔄</button>':'<button data-a="lvheart" aria-label="Like">♡</button>'}<button data-a="lvsend" aria-label="Send">✈️</button></div></div>`;
+if(h){const v=$('lvv');v.srcObject=L.stream;v.play&&v.play().catch(()=>{})}}
+$('lvc').innerHTML='👁 '+L.viewers.length;liveStatus();liveChat()}
+async function liveWipe(ref){try{for(let i=0;i<4;i++){const sn=await ref.collection('chat').limit(300).get();if(sn.empty)break;const b=fs.batch();sn.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+const sg=await ref.collection('sig').where('from','==',user.uid).limit(300).get();if(!sg.empty){const b=fs.batch();sg.docs.forEach(d=>b.delete(d.ref));await b.commit()}}catch(e){console.warn('wipe',e.message)}}
+async function liveFinish(why){const L=LIVE;if(!L||L.ended)return;L.ended=true;clearInterval(L.beat);clearInterval(L.chk);try{L.un&&L.un();L.cu&&L.cu();L.mesh.close()}catch(e){}if(L.stream)L.stream.getTracks().forEach(t=>t.stop());wakeOff();LIVE=null;liveUI();
+if(L.role==='host'){V.msg='Your live has ended.';render();try{await L.ref.delete();await liveWipe(L.ref)}catch(e){console.warn('liveEnd',e.message)}}
+else{if(why==='leave')L.ref.update({viewers:FV().arrayRemove(user.uid)}).catch(()=>{});V.msg=why==='ended'?'The live has ended.':'';render()}}
+function fxSync(){groups=[];lives=[];
+unsubs.push(fs.collection('groups').where('members','array-contains',user.uid).limit(60).onSnapshot(sn=>{groups=sn.docs.map(d=>({id:d.id,...d.data()}));if(GC&&!gOf(GC)){closeGroup();V.msg='You are no longer in this group.'}if(GM&&GM.k!=='new'){if(!gOf(GM.id)){GM=null;showGM()}else if(GM.k==='info')showGM()}render()},e=>console.warn('groups:',e.message)));
+unsubs.push(fs.collection('calls').where('ring','array-contains',user.uid).onSnapshot(fxCalls,e=>console.warn('calls:',e.message)));
+unsubs.push(fs.collection('lives').orderBy('time','desc').limit(30).onSnapshot(sn=>{lives=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('lives:',e.message)))}
+function fxReset(){groups=[];lives=[];INC=null;ringStop();
+if(CALL){const C=CALL;C.ended=true;clearInterval(C.tk);clearTimeout(C.to);try{C.un&&C.un();C.mesh.close();C.stream.getTracks().forEach(t=>t.stop())}catch(e){}CALL=null}
+if(LIVE){const L=LIVE;L.ended=true;clearInterval(L.beat);clearInterval(L.chk);try{L.un&&L.un();L.cu&&L.cu();L.mesh.close();L.stream&&L.stream.getTracks().forEach(t=>t.stop())}catch(e){}LIVE=null}
+wakeOff();GM=null;showGM();callUI();liveUI()}
+let lvHT=0;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(!/^(lvstart|lvwatch|lvend|lvleave|lvsend|lvheart|lvmic|lvflip)$/.test(a))return;
+try{if(a==='lvstart')await liveStart();
+else if(a==='lvwatch')await liveWatch(b.dataset.u);
+else if(a==='lvend'){if(confirm('End your live video?'))await liveFinish('end')}
+else if(a==='lvleave')await liveFinish('leave');
+else if(a==='lvsend'){const L=LIVE,i=$('lvi');if(!L||!i)return;const t=i.value.trim();if(!t)return;if(!user.emailVerified)throw new Error('Verify your email first.');i.value='';if(isBad(t)){await strike();return}
+await L.ref.collection('chat').add({from:user.uid,t,s:L.sid,time:FV().serverTimestamp()})}
+else if(a==='lvheart'){const L=LIVE;if(!L||Date.now()-lvHT<450)return;lvHT=Date.now();L.ref.update({hearts:FV().increment(1)}).catch(()=>{})}
+else if(a==='lvmic'){const L=LIVE;if(!L)return;L.mic=!L.mic;L.stream.getAudioTracks().forEach(t=>t.enabled=L.mic);b.classList.toggle('on',!L.mic);b.innerHTML=L.mic?'🎤':'🎙'}
+else if(a==='lvflip'){const L=LIVE;if(L)await flipCam(L,t=>{L.mesh.swapVideo(t);const v=$('lvv');if(v){v.srcObject=L.stream;v.classList.toggle('back',L.facing==='environment')}})}}
+catch(err){V.msg=err.message||String(err);alert(V.msg);render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lvi'){const s=document.querySelector('#lv [data-a=lvsend]');if(s)s.click()}});
 if(!missing.length){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();fs.settings({experimentalAutoDetectLongPolling:true});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});setTimeout(()=>{if(!authReady){authReady=true;render()}},5000);
-auth.onAuthStateChanged(async u=>{authReady=true;unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];reports=[];highlights=[];RP=null;closeChat();V.msg=V.msg&&u?V.msg:'';
+auth.onAuthStateChanged(async u=>{authReady=true;unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];reports=[];highlights=[];RP=null;fxReset();closeChat();V.msg=V.msg&&u?V.msg:'';
 if(u){if(!signing){try{const r=fs.collection('users').doc(u.uid),s=await r.get();
 if(!s.exists){const g=u.providerData.some(p=>p.providerId==='google.com');
 if(g){const age=+prompt('Enter your age to continue');if(!age||age<10){await u.delete().catch(()=>auth.signOut());V.msg='You must be at least 10 years old to join.';render();return}}
@@ -1281,10 +1556,21 @@ flame:o('<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-3 2-4 5-4 7-1-1-2-2-2-4-2 2-
 checkc:o('<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/>'),
 pin:o('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
 globe:o('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>'),
-circle:o('<circle cx="12" cy="12" r="9"/>')},
-M={'♡':'heart','♥':'heartf','❤':'heartf','💬':'comment','✈':'send','🔁':'repeat','➕':'plus','🗑':'trash','📷':'camera','🎬':'reel','🎥':'reel','🎵':'music','🎶':'music','🎤':'mic','👁':'eye','🙈':'eyeoff','🔇':'mute','🔊':'vol','▶':'play','⏸':'pause','✕':'x','✓':'check','🚩':'flag','🚫':'ban','🛡':'shield','🔒':'lock','🔔':'bell','⚙':'gear','🏠':'home','🔍':'search','👤':'user','👥':'users','🔄':'refresh','🖼':'image','🔗':'link','✏':'pencil','✂':'scissors','❄':'snow','⏳':'clock','📝':'doc','📜':'doc','⚠':'alert','📊':'chart','🎨':'palette','🔀':'shuffle','🎚':'sliders','🏷':'tag','❓':'help','★':'star','⭐':'star','☆':'staro','🌟':'spark','✨':'spark','🎉':'spark','🔥':'flame','✅':'checkc','📍':'pin','🌍':'globe','⭕':'circle'},
+circle:o('<circle cx="12" cy="12" r="9"/>'),
+video:o('<rect x="1.5" y="5" width="14" height="14" rx="3.5"/><path d="m15.5 10 6-3.5v11l-6-3.5"/>'),
+videooff:o('<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.7 0H14a2 2 0 0 1 2 2v3.3l1 1L23 7v10M1 1l22 22"/>'),
+phone:o('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+micoff:o('<path d="M1 1l22 22M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.6M19 10v2a7 7 0 0 1-1.1 3.8M5 10v2a7 7 0 0 0 11 5.7M12 19v3M8 22h8"/>'),
+live:o('<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/>'),
+useradd:o('<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>'),
+back:o('<path d="M19 12H5M12 19l-7-7 7-7"/>'),
+reply:o('<path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>'),
+folder:o('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'),
+rewind:o('<path d="M11 19 2 12l9-7zM22 19l-9-7 9-7z"/>'),
+once:o('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M10.5 9.5 12.5 8.5V15.5"/>')},
+M={'♡':'heart','♥':'heartf','❤':'heartf','💬':'comment','✈':'send','🔁':'repeat','➕':'plus','🗑':'trash','📷':'camera','🎬':'reel','🎥':'reel','🎵':'music','🎶':'music','🎤':'mic','👁':'eye','🙈':'eyeoff','🔇':'mute','🔊':'vol','▶':'play','⏸':'pause','✕':'x','✓':'check','🚩':'flag','🚫':'ban','🛡':'shield','🔒':'lock','🔔':'bell','⚙':'gear','🏠':'home','🔍':'search','👤':'user','👥':'users','🔄':'refresh','🖼':'image','🔗':'link','✏':'pencil','✂':'scissors','❄':'snow','⏳':'clock','📝':'doc','📜':'doc','⚠':'alert','📊':'chart','🎨':'palette','🔀':'shuffle','🎚':'sliders','🏷':'tag','❓':'help','★':'star','⭐':'star','☆':'staro','🌟':'spark','✨':'spark','🎉':'spark','🔥':'flame','✅':'checkc','📍':'pin','🌍':'globe','⭕':'circle','📹':'video','📴':'videooff','📞':'phone','🎙':'micoff','📡':'live','🙋':'useradd','←':'back','↩':'reply','↗':'send','📁':'folder','⏪':'rewind','①':'once'},
 RX=new RegExp('('+Object.keys(M).map(k=>k+'\uFE0F?').join('|')+')','gu'),RT=new RegExp(RX.source,'u'),
-A='button,.ico,.rbt,.vn,.rmu,.smu,.ph,.snd,.mut,.stats,h3,nav,.sw',X='[data-e],[data-a="react"],.rx,option,select,textarea,input,script,style,.ic',
+A='button,.ico,.rbt,.vn,.rmu,.smu,.ph,.snd,.mut,.stats,h3,nav,.sw,label,.callbar',X='[data-e],[data-a="react"],.rx,option,select,textarea,input,script,style,.ic',
 ok=n=>{const p=n.parentElement;return !!p&&!!p.closest(A)&&!p.closest(X)};
 function rep(t){if(!t.isConnected)return;const s=t.nodeValue,f=document.createDocumentFragment(),par=t.parentElement;let last=0,m;RX.lastIndex=0;
 while((m=RX.exec(s))){if(m.index>last)f.append(s.slice(last,m.index));let k=m[0].replace('\uFE0F',''),n=M[k];
