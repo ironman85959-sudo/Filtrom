@@ -181,7 +181,7 @@ const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishab
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
-const VER='v21 · Instagram-style line icons';
+const VER='v23 · polls, schedule, collab, pin, insights';
 const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
@@ -256,22 +256,22 @@ const ps=posts.filter(p=>canSee(p.uid)&&mt(p.text)),rl=reels.filter(r=>canSee(r.
 return(us.map(u=>ucard(u)).join('')||(isT?'':'<div class="empty">No people found.</div>'))+(rl.length?`<h3 style="margin:16px 0 8px">Reels</h3>${rl.map(rcard).join('')}`:'')+`<h3 style="margin:16px 0 8px">Posts</h3>${plist(ps)}`}
 function postHTML(p){const liked=(p.likes||[]).includes(user.uid),t=p.time?.toMillis?.()||Date.now(),cm=p.comments||[];
 return`<article class="card"><div class="row">${av(p.uid)}<div style="flex:1;min-width:0">
-<div><span class="nm" data-a="user" data-u="${esc(p.uid)}">${esc(nameOf(p.uid))}</span> <span class="mut">· ${ago(t)}</span></div>
-<div class="txt">${lkf(p.text)}</div>${p.imgs&&p.imgs.length>1?carHTML(p):p.img?`<img class="pic" loading="lazy" src="${esc(p.img)}" alt="Photo by ${esc(nameOf(p.uid))}">`:''}
+<div><span class="nm" data-a="user" data-u="${esc(p.uid)}">${esc(nameOf(p.uid))}</span> <span class="mut">· ${ago(t)}</span>${postX(p)}</div>
+<div class="txt">${lkf(p.text)}</div>${p.imgs&&p.imgs.length>1?carHTML(p):p.img?`<img class="pic" loading="lazy" src="${esc(p.img)}" alt="Photo by ${esc(nameOf(p.uid))}">`:''}${p.poll?pollHTML(p):''}
 <div class="acts"><button class="ab ${liked?'lk':''}" data-a="like" data-id="${p.id}">${liked?'♥':'♡'} ${(p.likes||[]).length}</button>
 <button class="ab" data-a="cmt" data-id="${p.id}">💬 ${cm.length}</button><button class="ab" data-a="share" data-id="${p.id}">↗ Share</button><button class="ab ${(me().saved||[]).includes('p:'+p.id)?'sv':''}" data-a="psave" data-id="${p.id}" aria-label="Save">${(me().saved||[]).includes('p:'+p.id)?'★':'☆'}</button>
-<button class="ab" data-a="popt" data-id="${p.id}" aria-label="More">⋯</button>${p.uid===user.uid?`<button class="ab sp" data-a="del" data-id="${p.id}">Delete</button>`:`<button class="ab sp" data-a="rep" data-k="post" data-id="${p.id}" aria-label="Report">🚩</button>`}</div>
+<button class="ab" data-a="popt" data-id="${p.id}" aria-label="More">⋯</button>${p.uid===user.uid?`<button class="ab" data-a="ppin" data-id="${p.id}">${(me().pins||[]).includes(p.id)?'Unpin':'Pin'}</button><button class="ab" data-a="parch" data-id="${p.id}">Archive</button><button class="ab sp" data-a="del" data-id="${p.id}">Delete</button>`:`<button class="ab sp" data-a="rep" data-k="post" data-id="${p.id}" aria-label="Report">🚩</button>`}</div>
 ${PO===p.id?poHTML(p):''}${open.has(p.id)?`<div class="cm">${cmHTML('post',p.id,cm)}
 <div class="row"><input class="in" id="ci${p.id}" data-cid="${p.id}" placeholder="Write a comment" maxlength="300"><button class="btn" data-a="send" data-id="${p.id}">Send</button></div></div>`:''}
 </div></div></article>`}
 const plist=l=>l.length?l.map(postHTML).join(''):'<div class="empty">Nothing here yet.</div>';
-const byUser=u=>posts.filter(p=>p.uid===u);
+const byUser=u=>posts.filter(p=>p.uid===u||(p.collab===u&&p.cok===true)).sort((a,b)=>{const pn=users[u]?.pins||[],x=pn.indexOf(a.id),y=pn.indexOf(b.id);return(x<0?99:x)-(y<0?99:y)});
 function followBtn(u,lbl='Follow'){if(u===user.uid)return'';const m=me(),f=(m.following||[]).includes(u),rq=(m.requested||[]).includes(u);return`<button class="btn ${f||rq?'ghost':''}" data-a="follow" data-u="${esc(u)}">${f?'Following':rq?'Requested':lbl}</button>`}
 function feedView(){const fl=me().following||[];
 const list=posts.filter(p=>canSee(p.uid)&&!NH.has(p.id)&&!(me().muted||[]).includes(p.uid)&&(V.mode==='all'||p.uid===user.uid||fl.includes(p.uid)));
-return`${storiesHTML()}<div class="card"><div class="row">${av(user.uid)}<div style="flex:1"><textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind, ${esc(me().name)}?">${esc(draft.text)}</textarea>
-${prevHTML()}
-<div class="tools"><label>📷 Photo<input type="file" id="file" accept="image/*" multiple hidden></label>${draft.prev?'<button class="ab" data-a="noimg">Remove</button>':''}<span class="mut" id="prog"></span><button class="btn sp" data-a="post">Post</button></div></div></div></div>
+return`${collabReq()}${notesHTML()}${storiesHTML()}<div class="card"><div class="row">${av(user.uid)}<div style="flex:1"><textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind, ${esc(me().name)}?">${esc(draft.text)}</textarea>
+${prevHTML()}${composerX()}
+<div class="tools"><label>📷 Photo<input type="file" id="file" accept="image/*" multiple hidden></label><button class="ab" data-a="pollt">📊 Poll</button><button class="ab" data-a="schedt">⏳ Schedule</button><button class="ab" data-a="collabt">👥 Collab</button>${draft.prev?'<button class="ab" data-a="noimg">Remove</button>':''}<span class="mut" id="prog"></span><button class="btn sp" data-a="post">Post</button></div></div></div></div>
 <div class="sw"><button class="${V.mode==='all'?'on':''}" data-a="mode" data-m="all">Everyone</button><button class="${V.mode==='fol'?'on':''}" data-a="mode" data-m="fol">Following</button></div>
 ${V.mode==='fol'&&!fl.length?'<div class="empty">You don’t follow anyone yet. Find people in Explore.</div>':''}${plist(list)}${posts.length>=PLIM?'<button class="btn ghost" style="width:100%;margin:8px 0" data-a="more">Load more</button>':''}`}
 function profileView(){const id=V.u||user.uid,u=users[id];if(!u)return'<div class="empty">User not found.</div>';
@@ -641,7 +641,7 @@ function viewReel(id){const r=reels.find(x=>x.id===id);if(!r||r.uid===user.uid||
 function insights(){const mr=reels.filter(r=>r.uid===user.uid),mp=posts.filter(p=>p.uid===user.uid),ms=active().filter(x=>x.uid===user.uid);
 const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||[]).length,0),top=mr.slice().sort((a,b)=>(b.views||[]).length-(a.views||[]).length)[0];
 const fo=Object.values(users).filter(x=>(x.following||[]).includes(user.uid)).length;
-return`<div class="card"><b>Insights</b><div class="stats" style="flex-wrap:wrap"><span>👁 <b>${sum(mr,r=>r.views)}</b> reel views</span><span>♥ <b>${sum(mr,r=>r.likes)+sum(mp,q=>q.likes)}</b> likes</span><span>👥 <b>${fo}</b> followers</span><span>⭕ <b>${sum(ms,x=>x.views)}</b> story views (24h)</span></div>${top&&(top.views||[]).length?`<div class="mut">Top reel: ${esc((top.caption||'Untitled').slice(0,40))} · ${(top.views||[]).length} views</div>`:''}</div>`}
+return`<div class="card"><b>Insights</b><div class="stats" style="flex-wrap:wrap"><span>👁 <b>${sum(mr,r=>r.views)}</b> reel views</span><span>♥ <b>${sum(mr,r=>r.likes)+sum(mp,q=>q.likes)}</b> likes</span><span>👥 <b>${fo}</b> followers</span><span>⭕ <b>${sum(ms,x=>x.views)}</b> story views (24h)</span></div>${top&&(top.views||[]).length?`<div class="mut">Top reel: ${esc((top.caption||'Untitled').slice(0,40))} · ${(top.views||[]).length} views</div>`:''}${insX(mp,mr)}</div>`}
 function reelFeed(){const lk=r=>(r.likes||[]).includes(user.uid),sd=r=>(me().saved||[]).includes('r:'+r.id),L=vr();
 return`<div id="rl" class="rf">${L.length?L.map(r=>`<div class="rs" data-id="${r.id}"><span class="ph">▶</span><span class="rmu">${RM?'🔇 Tap for sound':'🔊'}</span><video data-a="rtap" poster="${esc(r.thumb||'')}" data-src="${esc(r.video)}" muted loop playsinline preload="none"></video><div class="ov"><div style="flex:1;min-width:0"><b class="nm" data-a="user" data-u="${esc(r.uid)}">${esc(nameOf(r.uid))}</b><div>${lkf(r.caption||'')}</div><span class="snd" data-a="usesound" data-id="${r.id}">🎵 ${esc(sndLabel(r))}</span></div></div><div class="acol2">${[['rlike',lk(r)?'♥':'♡',(r.likes||[]).length,lk(r)?'lk':''],['rcm','💬',(r.comments||[]).length,''],['rshare','✈️','Share',''],['rsave',sd(r)?'★':'☆',sd(r)?'Saved':'Save',sd(r)?'sv':''],['rremix','🔁','Remix',''],['rstory','➕','Story','']].map(x=>`<button class="rbt ${x[3]}" data-a="${x[0]}" data-id="${r.id}"><i>${x[1]}</i><small>${x[2]}</small></button>`).join('')}<span class="vn" data-vid="${r.id}">👁 ${(r.views||[]).length}</span></div>${r.uid===user.uid?`<button class="rdl" data-a="rdel" data-id="${r.id}" aria-label="Delete">🗑</button>`:`<button class="rdl" data-a="rep" data-k="reel" data-id="${r.id}" aria-label="Report">🚩</button>`}</div>`).join(''):'<div class="empty" style="color:#fff;padding-top:40%">No reels yet.<br>Create one from your Profile.</div>'}</div>`}
 const cid=(a,b)=>[a,b].sort().join('_');
@@ -654,12 +654,12 @@ function showShare(){const el=$('sh');if(!SH){el.style.display='none';el.innerHT
 const l=Object.values(users).filter(u=>u.id!==user.uid&&!u.suspended&&!hid(u.id)).slice(0,50);
 el.style.display='flex';el.innerHTML=`<div class="card" style="width:100%;max-width:420px;max-height:70vh;overflow:auto;margin:0"><div class="row" style="align-items:center"><b style="flex:1">Share with</b><button class="ab" data-a="shclose">✕</button></div>${l.map(u=>`<div class="row" style="align-items:center;padding:8px 0">${av(u.id)}<span style="flex:1">${esc(u.name)}</span><button class="btn" data-a="shareto" data-u="${esc(u.id)}">Send</button></div>`).join('')||'<div class="empty">No users yet.</div>'}</div>`}
 function createPanel(){const c=V.cr,B=(k,l)=>`<button class="${c===k?'btn':'btn ghost'}" data-a="cr" data-m="${k}">${l}</button>`;let f='';
-if(c==='post')f=`<textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind?">${esc(draft.text)}</textarea>${prevHTML()}<div class="tools"><label>📷 Photo<input type="file" id="file" accept="image/*" multiple hidden></label>${draft.prev?'<button class="ab" data-a="noimg">Remove</button>':''}<span class="mut" id="prog"></span><button class="btn sp" data-a="post">Post</button></div>`;
+if(c==='post')f=`<textarea class="in" id="draft" maxlength="500" placeholder="What’s on your mind?">${esc(draft.text)}</textarea>${prevHTML()}${composerX()}<div class="tools"><label>📷 Photo<input type="file" id="file" accept="image/*" multiple hidden></label><button class="ab" data-a="pollt">📊 Poll</button><button class="ab" data-a="schedt">⏳ Schedule</button><button class="ab" data-a="collabt">👥 Collab</button>${draft.prev?'<button class="ab" data-a="noimg">Remove</button>':''}<span class="mut" id="prog"></span><button class="btn sp" data-a="post">Post</button></div>`;
 else if(c==='story')f=`<div class="tools"><label>⭕ Choose a photo for your story<input type="file" id="sfile" accept="image/*" hidden></label><span class="mut" id="sprog"></span></div>`;
 else if(c==='reel')f=`<button class="btn" data-a="studio">🎥 Open Reel Studio</button><div class="mut" style="margin-top:6px">Record with the camera or pick from gallery, trim, add filters, transitions, draggable text and sound, choose a cover.</div>`;
 else if(c==='dream')f=`<textarea class="in" id="dt" maxlength="300" placeholder="Share a dream, goal or wish…"></textarea><div class="tools"><button class="btn sp" data-a="dream">Share dream</button></div>`;
 return`<div class="card"><b>Create</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${B('post','📝 Post')}${B('story','⭕ Story')}${B('reel','🎬 Reel')}${B('dream','🌟 Dream')}</div>${f}</div>`}
-const NT={dcheer:'cheered your dream progress',dcom:'commented on your dream progress',sans:'answered your story question',like:'liked your post',comment:'commented on your post',follow:'started following you',freq:'wants to follow you',facc:'accepted your follow request',rcomment:'commented on your reel',slike:'liked your story',scomment:'commented on your story',stag:'tagged you in a story',clike:'liked your comment',creply:'replied to your comment',mention:'mentioned you'};
+const NT={dcheer:'cheered your dream progress',dcom:'commented on your dream progress',sans:'answered your story question',like:'liked your post',comment:'commented on your post',follow:'started following you',freq:'wants to follow you',facc:'accepted your follow request',rcomment:'commented on your reel',slike:'liked your story',scomment:'commented on your story',stag:'tagged you in a story',clike:'liked your comment',creply:'replied to your comment',mention:'mentioned you',collab:'invited you to collaborate on a post'};
 const reqBtns=n=>(me().approved||[]).includes(n.from)?'<span class="mut">Accepted</span>':(DEC.has(n.id)||n.done==='no')?'<span class="mut">Declined</span>':`<button class="btn" data-a="facc" data-u="${esc(n.from)}" data-id="${n.id}">Accept</button> <button class="btn ghost" data-a="fdec" data-id="${n.id}">Decline</button>`;
 function notify(to,type){if(!to||to===user.uid||users[to]?.set?.notif===false)return;fs.collection('notifs').add({to,from:user.uid,type,time:firebase.firestore.FieldValue.serverTimestamp(),read:false}).catch(()=>{})}
 function markRead(){notifs.filter(n=>!n.read).forEach(n=>fs.collection('notifs').doc(n.id).update({read:true}).catch(()=>{}))}
@@ -669,7 +669,7 @@ const markChat=id=>{RD[id]=Date.now();try{localStorage.setItem('filtrom-rd',JSON
 const unreadN=()=>chats.filter(c=>c.lf&&c.lf!==user.uid&&!hid((c.members||[]).find(x=>x!==user.uid))&&tm(c)>(RD[c.id]||0)).length;
 function seenNow(k){markChat(k);const c=chats.find(x=>x.id===k),l=msgs[msgs.length-1];if(c&&l&&l.from!==user.uid&&tm(l)>((c['rs_'+user.uid]?.toMillis?.())||0))fs.collection('chats').doc(k).update({['rs_'+user.uid]:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}
 const rpQ=m=>m.rp?`<div style="border-left:3px solid #f5a524;padding:2px 8px;margin-bottom:4px;opacity:.8;font-size:13px">${esc(nameOf(m.rp.u))}: ${esc(m.rp.t)}</div>`:'';
-function subPosts(){if(postUn)postUn();postUn=fs.collection('posts').orderBy('time','desc').limit(PLIM).onSnapshot(sn=>{posts=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{V.msg='Posts: '+e.message;render()})}
+function subPosts(){if(postUn)postUn();postUn=fs.collection('posts').orderBy('time','desc').limit(PLIM).onSnapshot(sn=>{ALLP=sn.docs.map(d=>({id:d.id,...d.data()}));applyP();subArch();render()},e=>{V.msg='Posts: '+e.message;render()})}
 function prefCard(){const S=me().set||{},sm=S.msg||'all';return`<div class="card"><h3 style="margin:0 0 8px">Activity and messages</h3><div class="mut" style="margin-bottom:6px">Who can message you</div><div class="chips" style="margin-bottom:10px">${[['all','Everyone'],['fol','People I follow'],['none','No one']].map(q=>`<button data-a="sset" data-v="${q[0]}" class="${sm===q[0]?'on':''}">${q[1]}</button>`).join('')}</div>
 <label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-a="ssw" data-k="online" ${S.online===false?'':'checked'}> Show when I’m online</label>
 <label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-a="ssw" data-k="notif" ${S.notif===false?'':'checked'}> Get notifications about likes, comments and follows</label></div>`}
@@ -767,6 +767,7 @@ ${loginCard()}
 <div class="card"><h3 style="margin:0 0 8px">Privacy</h3><div class="mut" style="margin-bottom:8px">${me().private?'Private account: only people you approve can see your posts, stories, reels and dreams. New followers must send a request.':'Public account: everyone can see your posts, stories, reels and dreams.'}</div><button class="btn ${me().private?'':'ghost'}" data-a="priv">${me().private?'🔒 Private · tap to make public':'🌍 Public · tap to make private'}</button></div>
 ${prefCard()}${mutedCard()}
 ${safetyCard()}
+${extraCard()}
 ${mineHTML()}
 <div class="card"><h3 style="margin:0 0 8px">Appearance</h3><button class="btn ghost" data-a="theme">Toggle dark mode</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Support</h3><a href="mailto:${SUPPORT}">${SUPPORT}</a><div style="margin-top:8px"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="terms.html#guidelines">Community Guidelines</a></div><div style="margin-top:8px"><a href="mailto:${SUPPORT}?subject=Filtrom%20problem%20report">Report a problem</a></div><div class="mut" style="margin-top:8px">Version ${VER}</div></div>
@@ -913,23 +914,23 @@ if(fid){const n=$(fid);if(n){n.value=kv;n.focus();try{n.setSelectionRange(cp,cp)
 
 /* ===== v15: block/report, saved, highlights, close friends, comment replies ===== */
 function cmUpdate(k,id,fn){const ref=fs.collection(CK[k]).doc(id);return fs.runTransaction(async t=>{const sn=await t.get(ref);if(!sn.exists)return;t.update(ref,{comments:fn((sn.data().comments||[]).map(c=>({...c})))})})}
-function cmHTML(k,id,cm){const vis=cm.filter(c=>!hid(c.uid)),ids=new Set(vis.map(cidOf)),top=vis.filter(c=>!c.p||!ids.has(c.p)),kids=p=>vis.filter(c=>c.p===p);
+function cmHTML(k,id,cm){const vis=cm.filter(c=>!hid(c.uid)&&!cHide(k,id,c)),ids=new Set(vis.map(cidOf)),top=vis.filter(c=>!c.p||!ids.has(c.p)),kids=p=>vis.filter(c=>c.p===p);
 const row=(c,sub)=>{const cd=cidOf(c),lk=(c.lk||[]).includes(user.uid),da=`data-k="${k}" data-id="${id}" data-c="${esc(cd)}"`;
 return`<div style="margin:0 0 8px;${sub?'padding-left:26px':''}"><div style="font-size:15px;word-break:break-word"><span class="nm" data-a="user" data-u="${esc(c.uid)}">${esc(nameOf(c.uid))}</span> ${lkf(c.text)}</div><div><span class="mut" style="font-size:12px;margin-right:8px">${ago(c.t||Date.now())}</span><button class="cb ${lk?'lk':''}" data-a="clike" ${da}>${lk?'♥':'♡'}${(c.lk||[]).length?' '+(c.lk||[]).length:''}</button><button class="cb" data-a="crep" ${da}>Reply</button>${c.uid===user.uid?'':`<button class="cb" data-a="rep" data-k="comment" data-pk="${k}" data-id="${id}" data-c="${esc(cd)}" aria-label="Report comment">🚩</button>`}</div></div>`};
 const rp=RP&&RP.k===k&&RP.id===id?`<div class="mut" style="margin:4px 0">Replying to ${esc(RP.n)} · <button class="cb" data-a="crepx">Cancel</button></div>`:'';
 return(top.map(c=>row(c,false)+kids(cidOf(c)).map(r=>row(r,true)).join('')).join('')||'<p class="mut">No comments yet. Start the conversation.</p>')+rp}
 function lockedCard(id){return iBlock(id)?'<div class="card empty">🚫 You blocked this account.<br>Unblock to see their posts again.</div>':blockedMe(id)?'<div class="card empty">This account isn’t available.</div>':'<div class="card empty">🔒 This account is private.<br>Send a follow request to see their posts, reels and dreams.</div>'}
 function profAct(id){if(iBlock(id))return`<button class="btn ghost" data-a="unblk" data-u="${esc(id)}">Unblock</button>`;
-return followBtn(id,(users[id]?.following||[]).includes(user.uid)?'Follow back':'Follow')+` <button class="btn ghost" data-a="msg" data-u="${esc(id)}">Message</button> <button class="ab" data-a="blk" data-u="${esc(id)}">🚫 Block</button><button class="ab" data-a="rep" data-k="user" data-id="${esc(id)}">🚩 Report</button>`}
+return followBtn(id,(users[id]?.following||[]).includes(user.uid)?'Follow back':'Follow')+` <button class="btn ghost" data-a="msg" data-u="${esc(id)}">Message</button> <button class="ab" data-a="rstt" data-u="${esc(id)}">${(me().rst||[]).includes(id)?'Unrestrict':'Restrict'}</button><button class="ab" data-a="blk" data-u="${esc(id)}">🚫 Block</button><button class="ab" data-a="rep" data-k="user" data-id="${esc(id)}">🚩 Report</button>`}
 function savedItem(key){const id=key.slice(2),o=(key[0]==='p'?posts:reels).find(x=>x.id===id);if(o)return o;
 const c=SVC[key];if(c===undefined){SVC[key]='wait';fs.collection(key[0]==='p'?'posts':'reels').doc(id).get().then(sn=>{SVC[key]=sn.exists?{id,...sn.data()}:null;render()}).catch(()=>{SVC[key]=null});return null}
 return c&&c!=='wait'?c:null}
 const savedOld=(k,o)=>`<article class="card"><div class="row">${av(o.uid)}<div style="flex:1;min-width:0"><span class="nm" data-a="user" data-u="${esc(o.uid)}">${esc(nameOf(o.uid))}</span> <span class="mut">· older ${k[0]==='p'?'post':'reel'}</span>${k[0]==='p'?`<div class="txt">${esc(o.text)}</div>${o.img?`<img class="pic" loading="lazy" src="${esc(o.img)}" alt="">`:''}`:`<video class="rv" src="${esc(o.video)}" muted loop playsinline controls preload="metadata" style="margin-top:6px"></video><div class="txt">${esc(o.caption)}</div>`}<div class="acts"><button class="ab sv" data-a="${k[0]==='p'?'psave':'rsave'}" data-id="${esc(o.id)}">★ Unsave</button></div></div></div></article>`;
-function savedView(){const sv=(me().saved||[]).slice().reverse(),P=[],R=[],O=[];
+function savedView(){const co=me().coll||{},cur=V.sc&&(co[V.sc]||[]).length?V.sc:'all',sv=(me().saved||[]).filter(k=>cur==='all'||co[cur].includes(k)).reverse(),P=[],R=[],O=[];
 sv.forEach(k=>{const id=k.slice(2),isP=k[0]==='p',lv=(isP?posts:reels).find(x=>x.id===id);
 if(lv){if(canSee(lv.uid))(isP?P:R).push(lv)}else{const o=savedItem(k);if(o&&canSee(o.uid))O.push({k,o})}});
-const h=(P.length?`<h3 style="margin:8px 0">Posts</h3>${P.map(postHTML).join('')}`:'')+(R.length?`<h3 style="margin:8px 0">Reels</h3>${reelsView(null,R)}`:'')+O.map(x=>savedOld(x.k,x.o)).join('');
-return h||'<div class="empty">Nothing saved yet. Tap ☆ on a post or reel to save it here.</div>'}
+const h=(P.length?`<h3 style="margin:8px 0">Posts</h3>${P.map(p=>postHTML(p)+cbar('p:'+p.id,p.text||'Post')).join('')}`:'')+(R.length?`<h3 style="margin:8px 0">Reels</h3>${reelsView(null,R)}${R.map(r=>cbar('r:'+r.id,'🎬 '+(r.caption||'Reel'))).join('')}`:'')+O.map(x=>savedOld(x.k,x.o)).join('');
+const fch=Object.keys(co).filter(n=>co[n].length);return(fch.length?`<div class="chips" style="margin-bottom:8px"><button data-a="scol" data-m="all" class="${cur==='all'?'on':''}">All</button>${fch.map(n=>`<button data-a="scol" data-m="${esc(n)}" class="${cur===n?'on':''}">📁 ${esc(n)}</button>`).join('')}</div>`:'')+h||'<div class="empty">Nothing saved yet. Tap ☆ on a post or reel to save it here.</div>'}
 function hlRow(id,mine){const l=highlights.filter(h=>h.uid===id&&(h.items||[]).length);
 if(!l.length)return mine?'<div class="mut" style="margin:0 0 10px">✨ Highlights: open one of your stories and tap “✨ Highlight” to keep it on your profile.</div>':'';
 return`<div class="strip">${l.map(h=>{const f=h.items[0],cv=f.img||f.thumb||'';return`<button class="st" data-a="hlopen" data-id="${h.id}">${cv?`<img class="av" style="width:60px;height:60px;box-shadow:0 0 0 2px var(--ln)" src="${esc(cv)}" alt="">`:`<span class="av" style="width:60px;height:60px;background:var(--p);box-shadow:0 0 0 2px var(--ln)">✨</span>`}<small>${esc(h.title)}</small></button>`}).join('')}</div>`}
@@ -941,6 +942,42 @@ const ex=/^\d+$/.test(v)?mine[+v-1]:null,it={sid:s.id,t:tm(s),...(s.img?{img:s.i
 if(ex){if((ex.items||[]).some(x=>x.sid===s.id))throw new Error('This story is already in that highlight.');if((ex.items||[]).length>=30)throw new Error('A highlight can hold up to 30 stories.');await fs.collection('highlights').doc(ex.id).update({items:FV().arrayUnion(it)})}
 else{if(mine.length>=20)throw new Error('You can have up to 20 highlights.');await fs.collection('highlights').add({uid:user.uid,title:v.slice(0,20),items:[it],time:FV().serverTimestamp()})}
 alert('Added to highlight ✓')}
+
+/* ===== v22: notes, archive, folders, comment filter, restrict ===== */
+let ARCH=[],archUn=null;
+function subArch(){if(archUn||!user)return;archUn=fs.collection('posts').where('uid','==',user.uid).where('arch','==',true).onSnapshot(sn=>{ARCH=sn.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{})}
+const noteOf=u=>{const n=users[u]?.note;return n&&n.e>Date.now()?n.t:''};
+function notesHTML(){const fl=me().following||[],ids=[user.uid,...fl.filter(u=>users[u]&&!hid(u)&&noteOf(u))];
+return`<div class="strip">${ids.map(u=>{const t=noteOf(u),mine=u===user.uid;return`<button class="st" data-a="${mine?'note':'msg'}" data-u="${esc(u)}" style="position:relative;padding-top:26px"><span style="position:absolute;top:0;left:50%;transform:translateX(-50%);max-width:88px;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:2px 8px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${t?'':'opacity:.6'}">${t?esc(t):'Add note'}</span>${av(u)}<small>${mine?'Your note':esc(nameOf(u))}</small></button>`}).join('')}</div>`}
+function cHide(k,id,c){if(c.uid===user.uid)return false;const o=(k==='reel'?reels:posts).find(x=>x.id===id)?.uid,u=users[o]||{};
+if(o===user.uid&&(u.rst||[]).includes(c.uid))return false;
+return(u.rst||[]).includes(c.uid)||(u.cfw||[]).some(w=>w&&String(c.text||'').toLowerCase().includes(w))}
+const cbar=(k,t)=>{const co=me().coll||{},f=Object.keys(co).find(n=>co[n].includes(k));return`<div class="row" style="align-items:center;margin:2px 0"><span class="mut" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</span><button class="ab" data-a="pcoll" data-k="${k}">📁 ${f?esc(f):'Add to folder'}</button></div>`};
+const extraCard=()=>{const w=me().cfw||[],r=(me().rst||[]).map(i=>users[i]).filter(Boolean);
+return`<div class="card"><h3 style="margin:0 0 8px">Comments &amp; restrict</h3><div class="mut" style="margin-bottom:6px">Comments containing these words are hidden on your posts and reels.</div><div class="chips" style="flex-wrap:wrap">${w.map(x=>`<button data-a="cwdel" data-w="${esc(x)}">${esc(x)} ✕</button>`).join('')}<button data-a="cwadd">＋ Add word</button></div>
+<div class="mut" style="margin:10px 0 6px">Restricted people: their comments are visible only to them and you.</div>${r.map(u=>`<div class="row" style="align-items:center;padding:4px 0">${av(u.id)}<span class="nm" style="flex:1;min-width:0">${esc(u.name)}</span><button class="ab" data-a="unrst" data-u="${esc(u.id)}">Unrestrict</button></div>`).join('')||'<div class="mut">No one restricted.</div>'}</div>
+<div class="card"><h3 style="margin:0 0 8px">Archive</h3>${ARCH.map(p=>`<div class="row" style="align-items:center;padding:4px 0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.text||'Photo')}</span><button class="ab" data-a="punarch" data-id="${p.id}">Restore</button></div>`).join('')||'<div class="mut">Tap Archive on your post to hide it without deleting. It will show up here.</div>'}</div>`};
+
+/* ===== v23: polls, schedule, collab, pin, insights ===== */
+let ALLP=[];
+function applyP(){const n=Date.now();posts=ALLP.filter(p=>!p.arch&&(!p.sched||p.sched<=n||p.uid===user.uid))}
+setInterval(()=>{if(!user)return;const c=posts.length;applyP();if(posts.length!==c)render()},20000);
+function composerX(){let h='';
+if(draft.poll)h+=`<div style="margin:6px 0">${draft.poll.map((o,i)=>`<div style="margin:4px 0"><input class="in" data-po="${i}" maxlength="40" placeholder="Option ${i+1}" value="${esc(o)}" style="margin:0"></div>`).join('')}<div>${draft.poll.length<4?'<button class="ab" data-a="polladd">＋ Add option</button>':''}<button class="ab" data-a="pollt">Remove poll</button></div></div>`;
+if(draft.sch!=null)h+=`<div class="mut" style="margin:6px 0">Publish at <input type="datetime-local" id="schd" class="in" value="${esc(draft.sch)}" style="margin:0"></div>`;
+if(draft.collab)h+=`<div class="mut" style="margin:6px 0">With @${esc(nameOf(draft.collab))} <button class="ab" data-a="collabt">✕</button></div>`;
+return h}
+const postX=p=>{let h='';const u=users[p.uid]||{};if((u.pins||[]).includes(p.id))h+=' · Pinned';
+if(p.sched&&p.sched>Date.now())h+=' · Scheduled '+new Date(p.sched).toLocaleString([],{dateStyle:'short',timeStyle:'short'});
+if(p.collab&&p.cok===true)h+=' · with @'+nameOf(p.collab);else if(p.collab&&p.cok===false&&p.uid===user.uid)h+=' · waiting for @'+nameOf(p.collab);
+return h?`<span class="mut">${esc(h)}</span>`:''};
+function pollHTML(p){const v=p.votes||{},my=v[user.uid],n=Object.keys(v).length,cnt=i=>Object.values(v).filter(x=>x===i).length,show=my!==undefined||p.uid===user.uid;
+return`<div style="margin:8px 0">${p.poll.map((o,i)=>{const pc=n?Math.round(cnt(i)/n*100):0;return show?`<div style="position:relative;margin:4px 0;border:1px solid var(--ln);border-radius:10px;overflow:hidden"><div style="position:absolute;top:0;bottom:0;left:0;width:${pc}%;background:var(--p);opacity:.25"></div><div style="position:relative;display:flex;padding:8px 10px;align-items:center"><span style="flex:1">${my===i?'✓ ':''}${esc(o)}</span><b>${pc}%</b></div></div>`:`<button class="btn ghost" style="width:100%;margin:4px 0;text-align:left" data-a="pvote" data-id="${p.id}" data-i="${i}">${esc(o)}</button>`}).join('')}<div class="mut">${n} vote${n===1?'':'s'}</div></div>`}
+const collabReq=()=>posts.filter(p=>p.collab===user.uid&&p.cok===false).map(p=>`<div class="card row" style="align-items:center"><span style="flex:1;min-width:0"><b>${esc(nameOf(p.uid))}</b> invited you to collaborate<div class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.text||'Photo')}</div></span><button class="btn" data-a="cacc" data-id="${p.id}">Accept</button><button class="ab" data-a="cdec" data-id="${p.id}">Decline</button></div>`).join('');
+function insX(mp,mr){const all=[...mp.map(x=>({t:x.time?.toMillis?.()||0,e:(x.likes||[]).length+(x.comments||[]).length,l:x.text||'Post'})),...mr.map(x=>({t:x.time?.toMillis?.()||0,e:(x.likes||[]).length+(x.comments||[]).length,l:x.caption||'Reel'}))].filter(x=>x.t);
+if(!all.length)return'';const D=864e5,now=Date.now(),days=[...Array(7)].map((_,i)=>{const d=new Date(now-(6-i)*D);d.setHours(0,0,0,0);const s0=d.getTime();return{d:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()],v:all.filter(x=>x.t>=s0&&x.t<s0+D).reduce((n,x)=>n+x.e,0)}}),mx=Math.max(1,...days.map(x=>x.v));
+const sc=[['Morning',5,12],['Afternoon',12,17],['Evening',17,22],['Night',22,29]].map(([n,a,b])=>{const l=all.filter(x=>{let h=new Date(x.t).getHours();if(h<5)h+=24;return h>=a&&h<b});return{n,c:l.length,v:l.length?l.reduce((q,x)=>q+x.e,0)/l.length:0}}).filter(x=>x.c),best=sc.sort((a,b)=>b.v-a.v)[0],top=all.slice().sort((a,b)=>b.e-a.e)[0];
+return`<div class="mut" style="margin:10px 0 4px">Likes + comments on what you posted, last 7 days</div><div style="display:flex;gap:6px;align-items:flex-end;height:70px">${days.map(x=>`<div style="flex:1;text-align:center"><div style="background:var(--p);border-radius:4px 4px 0 0;height:${Math.round(x.v/mx*52)+2}px"></div><small class="mut">${x.d}</small></div>`).join('')}</div>${best?`<div class="mut" style="margin-top:6px">Best time to post: <b>${best.n}</b></div>`:''}${top&&top.e?`<div class="mut">Best content: ${esc(top.l.slice(0,40))} · ${top.e} likes+comments</div>`:''}`}
 const safetyCard=()=>`<div class="card"><h3 style="margin:0 0 8px">Safety &amp; friends</h3><div class="mut" style="margin-bottom:8px">Close friends can see your Close Friends stories. Blocked people can’t see your content or message you.</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="ovcf">⭐ Close friends (${(me().close||[]).length})</button><button class="btn ghost" data-a="ovbl">🚫 Blocked (${(me().blocked||[]).length})</button></div></div>`;
 function reportsView(){const l=reports.slice().sort((a,b)=>tm(b)-tm(a));
 return l.map(r=>`<div class="card" style="margin:8px 0 0"><div class="mut">🚩 ${esc(r.kind)} · reported by <span class="nm" data-a="user" data-u="${esc(r.by)}">${esc(nameOf(r.by))}</span> · ${ago(tm(r))}</div><div style="margin:4px 0">Against <span class="nm" data-a="user" data-u="${esc(r.tuid)}">${esc(nameOf(r.tuid))}</span> · <b>${esc(r.reason)}</b></div>${r.txt?`<div class="mut" style="word-break:break-word">“${esc(r.txt)}”</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${r.kind==='user'?`<button class="btn ghost" data-a="sus" data-u="${esc(r.tuid)}">Suspend</button>`:`<button class="btn ghost" data-a="rpact" data-id="${r.id}" ${DB}>Delete ${esc(r.kind)}</button>`}<button class="btn ghost" data-a="rpdel" data-id="${r.id}">Dismiss</button></div></div>`).join('')||'<div class="empty">No reports 🎉</div>'}
@@ -976,10 +1013,10 @@ else if(a==='cmt'){open.has(id)?open.delete(id):open.add(id);RP=null;render()}
 else if(a==='send')sendC(id)
 else if(a==='del'){if(confirm('Delete this post?'))await fs.collection('posts').doc(id).delete()}
 else if(a==='noimg'){draft.file=null;draft.files=null;draft.pv=null;draft.prev='';render()}
-else if(a==='post'){const t=$('draft').value.trim();if(!t&&!draft.file)return;
+else if(a==='post'){const t=$('draft').value.trim(),po=(draft.poll||[]).map(x=>x.trim()).filter(Boolean),cb=draft.collab,sc=draft.sch?new Date(draft.sch).getTime():0;if(!t&&!draft.file&&!draft.poll)return;if(draft.poll&&po.length<2)throw new Error('A poll needs at least 2 options.');if(draft.sch!=null&&!(sc>Date.now()+60000))throw new Error('Pick a time in the future to schedule.');
 if(!user.emailVerified)throw new Error('Verify your email before posting.');
 b.disabled=true;let img='',imgs=[];const fl2=draft.files&&draft.files.length?draft.files:(draft.file?[draft.file]:[]);for(const f of fl2)imgs.push(await photo(f));img=imgs[0]||'';
-await fs.collection('posts').add({uid:user.uid,text:t,img,...(imgs.length>1?{imgs}:{}),time:FV().serverTimestamp(),likes:[],comments:[]});mentionNotify(t);draft={text:'',file:null,prev:''};V.msg='';render()}
+await fs.collection('posts').add({uid:user.uid,text:t,img,...(imgs.length>1?{imgs}:{}),time:sc?firebase.firestore.Timestamp.fromMillis(sc):FV().serverTimestamp(),likes:[],comments:[],...(sc?{sched:sc}:{}),...(po.length?{poll:po,votes:{}}:{}),...(cb?{collab:cb,cok:false}:{})});if(cb)notify(cb,'collab');mentionNotify(t);draft={text:'',file:null,prev:''};V.msg='';render()}
 else if(a==='story'){SV={l:active().filter(s=>s.uid===b.dataset.u).reverse(),i:0};showStory()}
 else if(a==='sviews'){SV.show=!SV.show;showStory();if(SV.show)loadAnswers()}
 else if(a==='snext'){SV.show=false;SV.i++;if(SV.i>=SV.l.length)SV=null;showStory()}
@@ -1090,6 +1127,23 @@ await fs.collection('stories').add({uid:user.uid,video:r.video,thumb:r.thumb||''
 else if(a==='stagu'){SV=null;showStory();V.t='me';V.u=b.dataset.u;render();scrollTo(0,0)}
 else if(a==='blk'){const u=b.dataset.u;if(!confirm('Block '+nameOf(u)+'? You won’t see each other’s posts, reels, stories or chats.'))return;
 await fs.collection('users').doc(user.uid).update({blocked:FV().arrayUnion(u),following:FV().arrayRemove(u),requested:FV().arrayRemove(u),approved:FV().arrayRemove(u),close:FV().arrayRemove(u)});V.msg='Blocked ✓';render()}
+else if(a==='pollt'){draft.poll=draft.poll?null:['',''];render()}
+else if(a==='polladd'){if(draft.poll&&draft.poll.length<4)draft.poll.push('');render()}
+else if(a==='schedt'){draft.sch=draft.sch==null?'':null;render()}
+else if(a==='collabt'){if(draft.collab){draft.collab=null;render();return}const n=(prompt('Collaborator username')||'').trim().toLowerCase();if(!n)return;const u=Object.values(users).find(x=>x.name===n);if(!u||u.id===user.uid||hid(u.id))throw new Error('User not found.');draft.collab=u.id;render()}
+else if(a==='pvote'){await fs.collection('posts').doc(id).update({['votes.'+user.uid]:+b.dataset.i})}
+else if(a==='ppin'){const pn=me().pins||[],on=pn.includes(id);if(!on&&pn.length>=3)throw new Error('You can pin up to 3 posts. Unpin one first.');await fs.collection('users').doc(user.uid).update({pins:on?FV().arrayRemove(id):FV().arrayUnion(id)})}
+else if(a==='cacc'){await fs.collection('posts').doc(id).update({cok:true})}
+else if(a==='cdec'){await fs.collection('posts').doc(id).update({cok:'no'})}
+else if(a==='note'){const t=prompt('Your note (max 60 characters). Leave empty to remove it.',noteOf(user.uid));if(t===null)return;const x=t.trim().slice(0,60);if(x&&isBad(x))throw new Error('Please keep notes respectful.');await fs.collection('users').doc(user.uid).update({note:x?{t:x,e:Date.now()+864e5}:FV().delete()})}
+else if(a==='parch'){if(confirm('Archive this post? It will be hidden but not deleted.'))await fs.collection('posts').doc(id).update({arch:true})}
+else if(a==='punarch'){await fs.collection('posts').doc(id).update({arch:FV().delete()});ARCH=ARCH.filter(p=>p.id!==id);render()}
+else if(a==='scol'){V.sc=b.dataset.m;render()}
+else if(a==='pcoll'){const k=b.dataset.k,co={...(me().coll||{})},names=Object.keys(co).filter(n=>co[n].length),t=prompt('Folder name (new or existing). Leave empty to remove from folder.'+(names.length?'\nYour folders: '+names.join(', '):''));if(t===null)return;const n=t.trim().slice(0,24);Object.keys(co).forEach(x=>{co[x]=(co[x]||[]).filter(y=>y!==k);if(!co[x].length)delete co[x]});if(n)co[n]=(co[n]||[]).concat(k);await fs.collection('users').doc(user.uid).update({coll:co})}
+else if(a==='cwadd'){const t=prompt('Word or phrase to hide from comments');if(!t||!t.trim())return;await fs.collection('users').doc(user.uid).update({cfw:FV().arrayUnion(t.trim().toLowerCase().slice(0,30))})}
+else if(a==='cwdel'){await fs.collection('users').doc(user.uid).update({cfw:FV().arrayRemove(b.dataset.w)})}
+else if(a==='rstt'){const u=b.dataset.u,on=(me().rst||[]).includes(u);await fs.collection('users').doc(user.uid).update({rst:on?FV().arrayRemove(u):FV().arrayUnion(u)});V.msg=on?'Unrestricted ✓':'Restricted ✓';render()}
+else if(a==='unrst'){await fs.collection('users').doc(user.uid).update({rst:FV().arrayRemove(b.dataset.u)})}
 else if(a==='unblk'){await fs.collection('users').doc(user.uid).update({blocked:FV().arrayRemove(b.dataset.u)});V.msg='';render()}
 else if(a==='ovbl'){OV={k:'bl'};showOV()}
 else if(a==='ovcf'){OV={k:'cf',q:''};showOV()}
@@ -1147,7 +1201,7 @@ else if(a==='nread'){markRead()}
 else if(a==='bio'){const v=prompt('Write your bio (max 120 characters)',me().bio||'');if(v!==null)await fs.collection('users').doc(user.uid).update({bio:v.slice(0,120)})}
 }catch(err){V.msg=AERR[err.code]||err.message.replace('Firebase: ','');b.disabled=false;render();if(['chemail','chpw'].includes(a))scrollTo(0,0)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.cid)sendC(e.target.dataset.cid);if(e.target.id==='q')saveRS(V.q);if(e.target.id==='mi')document.querySelector('[data-a=msend]').click();if(e.target.id==='rci')document.querySelector('[data-a=rcsend]').click();if(e.target.id==='sci')document.querySelector('[data-a=ssend]').click();if(e.target.id==='sqa')document.querySelector('[data-a=sqsend]').click();if(e.target.id==='ap')document.querySelector('[data-a=auth]').click()});
-document.addEventListener('input',e=>{if(e.target.id==='sq'&&OV){OV.q=e.target.value;showOV()}if(e.target.id==='draft')draft.text=e.target.value;if(e.target.id==='aq'){V.q=e.target.value;render()}if(e.target.id==='q'){V.q=e.target.value;$('res').innerHTML=resHTML()}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'&&OV){OV.q=e.target.value;showOV()}if(e.target.id==='draft')draft.text=e.target.value;if(e.target.dataset.po!=null&&draft.poll)draft.poll[+e.target.dataset.po]=e.target.value;if(e.target.id==='schd')draft.sch=e.target.value;if(e.target.id==='aq'){V.q=e.target.value;render()}if(e.target.id==='q'){V.q=e.target.value;$('res').innerHTML=resHTML()}});
 document.addEventListener('focusin',e=>{if(['sci','sqa'].includes(e.target.id))clearTimeout(svT)});
 document.addEventListener('focusout',e=>{if(['sci','sqa'].includes(e.target.id)&&SV&&!SV.show&&!e.target.value){clearTimeout(svT);svT=setTimeout(nextStory,5000)}});
 document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
