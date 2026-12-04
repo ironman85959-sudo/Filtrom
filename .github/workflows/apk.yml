@@ -1,0 +1,112 @@
+name: Build Filtrom APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Create the Android project
+        run: |
+          set -euo pipefail
+          HOST="${GITHUB_REPOSITORY_OWNER,,}.github.io"
+          BASE="/${GITHUB_REPOSITORY#*/}/"
+          URL="https://$HOST$BASE"
+          echo "App will open: $URL"
+          curl -fsS "${URL}manifest.json" > /dev/null || { echo "::error::Website not found at $URL. Check Settings > Pages."; exit 1; }
+          P="$RUNNER_TEMP/android"
+          R="$P/app/src/main/res"
+          mkdir -p "$R/values" "$R/mipmap-xxxhdpi"
+          cp icon-512.png "$R/mipmap-xxxhdpi/ic_launcher.png"
+          cat > "$P/settings.gradle" <<END
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'filtrom'
+          include ':app'
+          END
+          cat > "$P/build.gradle" <<END
+          plugins { id 'com.android.application' version '8.10.1' apply false }
+          END
+          cat > "$P/gradle.properties" <<END
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          END
+          cat > "$P/app/build.gradle" <<END
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'io.github.ironman85959sudo.filtrom'
+            compileSdk 36
+            defaultConfig {
+              applicationId 'io.github.ironman85959sudo.filtrom'
+              minSdk 23
+              targetSdk 36
+              versionCode ${GITHUB_RUN_NUMBER}
+              versionName '1.0.${GITHUB_RUN_NUMBER}'
+            }
+            signingConfigs {
+              release {
+                storeFile file(System.getenv('KS_FILE'))
+                storePassword System.getenv('KS_PASSWORD')
+                keyAlias 'filtrom'
+                keyPassword System.getenv('KS_PASSWORD')
+              }
+            }
+            buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+            lint { checkReleaseBuilds false }
+          }
+          dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }
+          END
+          cat > "$R/values/values.xml" <<END
+          <resources>
+            <color name="theme">#3b4cca</color>
+            <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://$HOST\"}}]</string>
+          </resources>
+          END
+          cat > "$P/app/src/main/AndroidManifest.xml" <<END
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application android:label="Filtrom" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+              <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+              <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+                  android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="true">
+                <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="$URL" />
+                <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/theme" />
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+                <intent-filter android:autoVerify="true">
+                  <action android:name="android.intent.action.VIEW" />
+                  <category android:name="android.intent.category.DEFAULT" />
+                  <category android:name="android.intent.category.BROWSABLE" />
+                  <data android:scheme="https" android:host="$HOST" android:pathPrefix="$BASE" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          END
+      - name: Build and sign
+        env:
+          KS_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KS_BASE64" ] || [ -z "$KS_PASSWORD" ]; then echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets first."; exit 1; fi
+          export KS_FILE="$RUNNER_TEMP/filtrom.keystore"
+          echo "$KS_BASE64" | base64 -d > "$KS_FILE"
+          cd "$RUNNER_TEMP/android"
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Filtrom.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Filtrom-APK
+          path: ${{ runner.temp }}/Filtrom.apk
