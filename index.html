@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Filtrom</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b4cca">
@@ -184,6 +184,21 @@ nav .ic{width:25px;height:25px}
 .lv-in button{background:none;border:0;color:#fff;cursor:pointer;padding:6px}.lv-in .ic{width:26px;height:26px}
 .hrt{position:absolute;bottom:70px;right:20px;z-index:6;pointer-events:none;color:#ff3b6b;animation:flt 2.2s ease-out forwards}.hrt svg{width:30px;height:30px;fill:#ff3b6b;stroke:#ff3b6b}@keyframes flt{to{transform:translate(var(--dx),-55vh);opacity:0}}
 .lv-end{position:absolute;inset:0;z-index:7;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+html,body{touch-action:pan-x pan-y;overscroll-behavior-y:contain}
+.dlg-bg{position:fixed;inset:0;z-index:10000;background:rgba(10,12,28,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{width:100%;max-width:340px;background:var(--s);color:var(--ink);border:1px solid var(--ln);border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:dlgin .18s ease-out}
+.dlg-h{font-weight:800;color:var(--p);margin-bottom:8px}.dlg-h i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a);margin-left:3px}
+.dlg-m{white-space:pre-wrap;word-break:break-word;max-height:45vh;overflow:auto;line-height:1.5}
+.dlg-i{width:100%;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit}
+.dlg-b{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}.dlg-b button{border-radius:99px;padding:9px 22px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--ln);background:transparent;color:var(--ink)}
+.dlg-b .dlg-ok{background:var(--p);border-color:var(--p);color:var(--pi)}.dlg-b .dlg-ok.danger{background:var(--red);border-color:var(--red);color:#fff}
+.qr{display:flex;justify-content:center;background:#fff;padding:14px;border-radius:12px;margin-bottom:10px}
+.ds{display:block;width:100%;padding:44px 12px;border:1px dashed var(--ln);border-radius:12px;background:var(--bg);color:var(--mut);cursor:pointer;font:inherit}
+.car .ds{flex:none}
+/* keep the new-post box inside narrow screens */
+.tools{flex-wrap:wrap}.row>div:has(>.tools){flex:1;min-width:0}
+@keyframes dlgin{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.dlg{animation:none}}
 </style>
 </head>
 <body>
@@ -204,7 +219,7 @@ const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishab
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
-const VER='v24 · groups, calls, live';
+const VER='v28 · app popups, typing, invite QR, data saver';
 const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
@@ -254,7 +269,7 @@ const lkf=t=>esc(t||'').replace(/(^|[\s(])#([\p{L}\p{M}\p{N}_]{1,30})/gu,(m,a,h)
 function mentionNotify(t,skip){new Set((t.match(/@([a-z0-9_]{3,20})/g)||[]).map(m=>m.slice(1))).forEach(n=>{const u=Object.values(users).find(x=>x.name===n);if(u&&u.id!==user.uid&&u.id!==skip&&!hid(u.id))notify(u.id,'mention')})}
 const NH=new Set((()=>{try{return JSON.parse(localStorage.getItem('filtrom-nh')||'[]')}catch(e){return[]}})());
 let PO=null;const DL=new URLSearchParams(location.search).get('post');
-const carHTML=p=>`<div style="position:relative"><div class="car">${p.imgs.map(u=>`<img class="pic" loading="lazy" src="${esc(u)}" alt="Photo by ${esc(nameOf(p.uid))}">`).join('')}</div><span class="cn">${p.imgs.length} photos</span></div>`;
+const carHTML=p=>`<div style="position:relative"><div class="car">${p.imgs.map(u=>picHTML(u,'Photo by '+nameOf(p.uid))).join('')}</div><span class="cn">${p.imgs.length} photos</span></div>`;
 const prevHTML=()=>draft.pv&&draft.pv.length>1?`<div style="display:flex;gap:6px;overflow-x:auto;margin-top:8px">${draft.pv.map(u=>`<img src="${u}" alt="Preview" style="height:90px;border-radius:8px">`).join('')}</div>`:draft.prev?`<img class="pic" style="margin-top:8px" src="${draft.prev}" alt="Preview">`:'';
 const poHTML=p=>`<div class="ev-i" style="flex-wrap:wrap;margin:6px 0;color:inherit">${p.uid===user.uid?`<button class="ab" data-a="pedit" data-id="${p.id}">✏ Edit caption</button>`:`<button class="ab" data-a="pni" data-id="${p.id}">🙈 Not interested</button><button class="ab" data-a="pmute" data-u="${esc(p.uid)}">🔇 Mute ${esc(nameOf(p.uid))}</button>`}<button class="ab" data-a="plink" data-id="${p.id}">🔗 Copy link</button></div>`;
 const mutedCard=()=>{const m=me().muted||[];return m.length?`<div class="card"><h3 style="margin:0 0 8px">Muted accounts</h3>${m.map(u=>`<div class="row" style="align-items:center;margin:6px 0">${av(u)}<span style="flex:1">${esc(nameOf(u))}</span><button class="btn ghost" data-a="unmute" data-u="${esc(u)}">Unmute</button></div>`).join('')}</div>`:''};
@@ -280,7 +295,7 @@ return(us.map(u=>ucard(u)).join('')||(isT?'':'<div class="empty">No people found
 function postHTML(p){const liked=(p.likes||[]).includes(user.uid),t=p.time?.toMillis?.()||Date.now(),cm=p.comments||[];
 return`<article class="card"><div class="row">${av(p.uid)}<div style="flex:1;min-width:0">
 <div><span class="nm" data-a="user" data-u="${esc(p.uid)}">${esc(nameOf(p.uid))}</span> <span class="mut">· ${ago(t)}</span>${postX(p)}</div>
-<div class="txt">${lkf(p.text)}</div>${p.imgs&&p.imgs.length>1?carHTML(p):p.img?`<img class="pic" loading="lazy" src="${esc(p.img)}" alt="Photo by ${esc(nameOf(p.uid))}">`:''}${p.poll?pollHTML(p):''}
+<div class="txt">${lkf(p.text)}</div>${p.imgs&&p.imgs.length>1?carHTML(p):p.img?picHTML(p.img,'Photo by '+nameOf(p.uid)):''}${p.poll?pollHTML(p):''}
 <div class="acts"><button class="ab ${liked?'lk':''}" data-a="like" data-id="${p.id}">${liked?'♥':'♡'} ${(p.likes||[]).length}</button>
 <button class="ab" data-a="cmt" data-id="${p.id}">💬 ${cm.length}</button><button class="ab" data-a="share" data-id="${p.id}">↗ Share</button><button class="ab ${(me().saved||[]).includes('p:'+p.id)?'sv':''}" data-a="psave" data-id="${p.id}" aria-label="Save">${(me().saved||[]).includes('p:'+p.id)?'★':'☆'}</button>
 <button class="ab" data-a="popt" data-id="${p.id}" aria-label="More">⋯</button>${p.uid===user.uid?`<button class="ab" data-a="ppin" data-id="${p.id}">${(me().pins||[]).includes(p.id)?'Unpin':'Pin'}</button><button class="ab" data-a="parch" data-id="${p.id}">Archive</button><button class="ab sp" data-a="del" data-id="${p.id}">Delete</button>`:`<button class="ab sp" data-a="rep" data-k="post" data-id="${p.id}" aria-label="Report">🚩</button>`}</div>
@@ -312,6 +327,55 @@ ${WV?'':`<div class="mut" style="text-align:center;margin:10px 0">or</div><butto
 ${up?'':'<p style="margin:12px 0 0"><button class="ab" data-a="reset">Forgot password?</button></p>'}</div><div class="mut" style="text-align:center;margin-top:10px">Version ${VER}</div></div>`}
 function setupView(){return`<div class="auth"><h1>Filtrom<span style="color:var(--a)">.</span></h1><div class="card"><b>Setup needed</b><p class="mut">Open this file and replace these values in the CONFIG block at the top of the script:</p><ul>${missing.map(m=>`<li><code>${m}</code></li>`).join('')}</ul></div></div>`}
 
+/* ===== v28: app dialogs instead of the browser's "github.io says" popups ===== */
+let DLG=null,dlgQ=Promise.resolve();
+function dlg(kind,msg,def){/* open on the next task so the Enter that caused a popup cannot also press its button */
+const p=dlgQ.then(()=>new Promise(r=>setTimeout(r,0))).then(()=>new Promise(done=>{const text=String(msg??''),back=document.activeElement,
+bg=document.createElement('div');bg.className='dlg-bg';
+bg.innerHTML='<div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgm"><div class="dlg-h">Filtrom<i></i></div><div class="dlg-m" id="dlgm"></div><div class="dlg-b"></div></div>';
+const box=bg.firstChild,row=box.lastChild;box.children[1].textContent=text;let inp=null;
+if(kind==='prompt'){inp=document.createElement('input');inp.className='dlg-i';inp.type=/password/i.test(text)?'password':'text';inp.value=def??'';inp.setAttribute('aria-label',text);box.insertBefore(inp,row)}
+const danger=kind!=='alert'&&/delete|remove|block|leave|end your/i.test(text);
+const close=ok=>{DLG=null;bg.remove();try{back&&back.isConnected&&back.focus({preventScroll:true})}catch(e){}
+done(kind==='alert'?undefined:kind==='confirm'?ok:ok?inp.value:null);
+if(typeof SV!=='undefined'&&SV&&!SV.show)setTimeout(()=>{if(SV&&!DLG)showStory()},50)};
+const btn=(label,cls,ok)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=()=>close(ok);row.appendChild(b);return b};
+const no=kind==='alert'?null:btn('Cancel','dlg-no',false),yes=btn('OK',danger?'dlg-ok danger':'dlg-ok',true);
+['click','pointerdown','pointerup','input','change','keyup','focusin'].forEach(t=>bg.addEventListener(t,e=>e.stopPropagation()));
+bg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close(false);else if(e.key==='Enter'&&e.target===inp){e.preventDefault();close(true)}});
+document.body.appendChild(bg);DLG=()=>close(false);if(typeof svT!=='undefined')clearTimeout(svT);(inp||(danger?no:yes)).focus()}));dlgQ=p;return p}
+const uiConfirm=m=>dlg('confirm',m),uiPrompt=(m,d)=>dlg('prompt',m,d);
+window.alert=m=>{dlg('alert',m)};
+/* ===== v28: typing indicator ===== */
+let TYP={},tySent=0,CSIG='';
+function typNote(){chats.forEach(c=>{const o=(c.members||[]).find(m=>m!==user.uid),v=c.typing?.[o]||0,t=TYP[c.id];if(!t)TYP[c.id]={v,at:0};else if(t.v!==v)TYP[c.id]={v,at:v?Date.now():0}})}
+function paintTyping(){const el=$('typ');if(!el||!user||!CH)return;const t=TYP[cid(user.uid,CH)],on=!!t&&!!t.at&&Date.now()-t.at<6000&&!hid(CH);
+el.textContent=on?nameOf(CH)+' is typing…':'';if(on){clearTimeout(paintTyping.t);paintTyping.t=setTimeout(paintTyping,6100-(Date.now()-t.at))}}
+function setTyping(on){if(!CH||!user||hid(CH))return;if(on){if(Date.now()-tySent<3000)return;tySent=Date.now()}else{if(!tySent)return;tySent=0}
+fs.collection('chats').doc(cid(user.uid,CH)).update({['typing.'+user.uid]:on?Date.now():0}).catch(()=>{})}
+document.addEventListener('input',e=>{if(e.target.id==='mi')setTyping(!!e.target.value.trim())});
+/* ===== v28: invite link and QR code ===== */
+let INVITE=new URLSearchParams(location.search).get('user');
+const inviteURL=()=>location.origin+location.pathname+'?user='+encodeURIComponent(user.uid);
+async function openInvite(){const id=INVITE;if(!id)return;INVITE=null;history.replaceState(history.state,'',location.pathname);if(id===user.uid)return;
+if(!users[id]){const d=await fs.collection('users').doc(id).get().catch(()=>null);if(!d||!d.exists){alert('This invite link is no longer valid.');return}users[id]={id,...d.data()}}
+V.t='me';V.u=id;render();scrollTo(0,0)}
+const loadQR=()=>window.QRCode?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('QR code could not load. Check your internet, or share the link.'))};document.head.appendChild(t)});
+async function showQR(){await loadQR();const bg=document.createElement('div');bg.className='dlg-bg';
+bg.innerHTML='<div class="dlg" role="dialog" aria-label="My QR code"><div class="dlg-h">Follow me on Filtrom</div><div class="qr"></div><div class="dlg-m" style="text-align:center"></div><div class="dlg-b"><button type="button" class="dlg-ok">Close</button></div></div>';
+const box=bg.firstChild;box.children[2].textContent=me().name;new window.QRCode(box.children[1],{text:inviteURL(),width:220,height:220,colorDark:'#000000',colorLight:'#ffffff'});
+const close=()=>{DLG=null;bg.remove()};box.lastChild.firstChild.onclick=close;bg.addEventListener('click',e=>{e.stopPropagation();if(e.target===bg)close()});document.body.appendChild(bg);DLG=close}
+async function invite(){const url=inviteURL(),text='Follow me on Filtrom: '+me().name;
+if(navigator.share){try{await navigator.share({title:'Filtrom',text,url});return}catch(e){if(e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(url);alert('Invite link copied ✓')}catch(e){await uiPrompt('Copy this link',url)}}
+/* ===== v28: data saver (this phone only) ===== */
+let DS=false;try{DS=localStorage.getItem('filtrom-ds')==='1'}catch(e){}
+const dsSeen=new Set();
+const picHTML=(u,alt)=>DS&&!dsSeen.has(u)&&!String(u).startsWith('data:')?`<button type="button" class="ds" data-a="dsload" data-src="${esc(u)}" data-alt="${esc(alt)}">🖼 Tap to load photo</button>`:`<img class="pic" loading="lazy" src="${esc(u)}" alt="${esc(alt)}">`;
+/* while a saved login is being restored, show only the app name */
+let BOOT=Date.now();
+const splash='<div style="min-height:80vh;display:flex;align-items:center;justify-content:center"><span class="brand" style="font-size:34px">Filtrom<i></i></span></div>';
+const wasIn=()=>{try{return localStorage.getItem('filtrom-in')==='1'}catch(e){return false}};
 function render(){const a=$('app');
 if(user&&me()&&restricted(me())&&!isAdmin()){closeOnce();if(OV){OV=null;showOV()}if(CH)closeChat()}
 if(VR&&VR.rec&&CH){REDRAW=true;return}
@@ -321,15 +385,16 @@ if(user&&me()&&V.t==='reels'&&$('rl')){const ids=vr().map(r=>r.id).join()+V.msg;
 if(ids===lastSig){reels.forEach(r=>{const b=document.querySelector('[data-a=rlike][data-id="'+r.id+'"]');if(b){const l=(r.likes||[]).includes(user.uid);b.classList.toggle('lk',l);const bi=b.querySelector('i'),bs=b.querySelector('small');if(bi)bi.textContent=l?'♥':'♡';if(bs)bs.textContent=(r.likes||[]).length}const vn=document.querySelector('[data-vid="'+r.id+'"]');if(vn)vn.textContent='👁 '+(r.views||[]).length;const sb=document.querySelector('[data-a=rsave][data-id="'+r.id+'"]');if(sb){const sv=(me().saved||[]).includes('r:'+r.id);sb.classList.toggle('sv',sv);const si=sb.querySelector('i'),ss=sb.querySelector('small');if(si)si.textContent=sv?'★':'☆';if(ss)ss.textContent=sv?'Saved':'Save'}const cb=document.querySelector('[data-a=rcm][data-id="'+r.id+'"]');if(cb){const cs=cb.querySelector('small');if(cs)cs.textContent=(r.comments||[]).length}});if(OV&&OV.k!=='snd')showOV();return}lastSig=ids}
 document.querySelectorAll('.rs video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
 const keep={},fid=document.activeElement?.id,om=$('msgs'),oldY=om&&om.dataset.u===CH&&om.scrollHeight-om.scrollTop-om.clientHeight>40?om.scrollTop:null;document.querySelectorAll('input.in,textarea.in').forEach(e=>{if(e.id)keep[e.id]=e.value});
-if(!user){a.innerHTML=authReady?authView():'<div class="empty">Loading…</div>'}
+if(!user){a.innerHTML=authReady?authView():splash}
 else if(me()&&restricted(me())&&!isAdmin()){WASR=true;a.innerHTML=suspendedView()}
+else if(!me()&&!V.msg&&Date.now()-BOOT<10000){a.innerHTML=splash}
 else if(!me()){a.innerHTML=`<div class="auth"><div class="card"><b>Loading your account…</b><div class="msg">${esc(V.msg)}</div><p class="mut">If this stays here, the Firestore database or its rules are not set up yet. Send me the red message above.</p><button class="btn ghost" data-a="out">Log out</button></div></div>`}
 else{const T=(k,i,l)=>`<button class="${V.t===k?'on':''}" data-a="tab" data-t="${k}"><span>${i}</span><small>${l}</small>${k==='chat'&&unreadN()?`<i class="bd">${unreadN()}</i>`:''}</button>`;
 a.innerHTML=`<header><div class="bar"><span class="brand">Filtrom<i></i></span><button class="ico" data-a="tab" data-t="notif" aria-label="Notifications">🔔${nfs().some(n=>!n.read)?`<b style="color:var(--red)"> ${nfs().filter(n=>!n.read).length}</b>`:''}</button><button class="ico" data-a="tab" data-t="settings" aria-label="Settings">⚙️</button></div></header>
 <main>${user.emailVerified?'':`<div class="card"><b>Verify your email</b><p class="mut" style="margin:4px 0 8px">Check your inbox to start posting.</p><button class="btn" data-a="resend">Resend email</button> <button class="btn ghost" data-a="recheck">I verified</button></div>`}
 ${V.msg?`<div class="msg">${esc(V.msg)}</div>`:''}${V.t==='feed'?feedView():V.t==='reels'?reelFeed():V.t==='admin'&&isAdmin()?adminView():V.t==='chat'?chatView():V.t==='notif'?notifView():V.t==='settings'?settingsView():V.t==='dreams'?dreamsView():V.t==='explore'?`<input class="in" id="q" placeholder="Search people or posts" value="${esc(V.q)}"><div id="res">${resHTML()}</div>`:profileView()}</main><nav>${T('feed','🏠','Home')}${T('reels','🎬','Reels')}${T('dreams','🌟','Dreams')}${T('chat','💬','Chat')}${T('explore','🔍','Explore')}${T('me','👤','Profile')}${isAdmin()?T('admin','🛡','Admin'):''}</nav>`}
 for(const k in keep){const e=$(k);if(e&&k!=='q')e.value=keep[k]}
-if(fid&&$(fid)&&fid!=='ae'&&fid!=='ap'&&fid!=='an'&&fid!=='aa')$(fid).focus();document.querySelectorAll('video.rv').forEach(v=>io.observe(v));document.querySelectorAll('.rs').forEach(x=>ro.observe(x));const mb=$('msgs');if(mb)mb.scrollTop=oldY??mb.scrollHeight;if(OV&&OV.k!=='snd')showOV();vPaint()}
+if(fid&&$(fid)&&fid!=='ae'&&fid!=='ap'&&fid!=='an'&&fid!=='aa')$(fid).focus();if(!DS)document.querySelectorAll('video.rv').forEach(v=>io.observe(v));document.querySelectorAll('.rs').forEach(x=>ro.observe(x));const mb=$('msgs');if(mb)mb.scrollTop=oldY??mb.scrollHeight;if(OV&&OV.k!=='snd')showOV();vPaint();paintTyping()}
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.7});
 const tm=o=>o.time?.toMillis?.()||Date.now();
@@ -658,7 +723,7 @@ function storyAV(s){const v=document.querySelector('#sv video');if(v)v.play().ca
 if(SA&&SA.sid===s.id)return;stopSA();if(s.sound&&!s.video){SA=new Audio(s.sound.url);SA.sid=s.id;SA.loop=true;SA.play().catch(()=>{})}}
 const rt=new Map();
 const ro=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;clearTimeout(rt.get(v));
-if(e.isIntersecting){rt.set(v,setTimeout(()=>{if(!v.isConnected)return;if(!v.getAttribute('src'))v.src=v.dataset.src;v.muted=RM;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});viewReel(e.target.dataset.id)},1000))}
+if(e.isIntersecting){if(DS)return;rt.set(v,setTimeout(()=>{if(!v.isConnected)return;if(!v.getAttribute('src'))v.src=v.dataset.src;v.muted=RM;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});viewReel(e.target.dataset.id)},1000))}
 else{v.pause();if(v.getAttribute('src')){v.removeAttribute('src');v.load()}}}),{threshold:.8});
 function viewReel(id){const r=reels.find(x=>x.id===id);if(!r||r.uid===user.uid||(r.views||[]).includes(user.uid))return;r.views=(r.views||[]).concat(user.uid);fs.collection('reels').doc(id).update({views:firebase.firestore.FieldValue.arrayUnion(user.uid)}).catch(()=>{})}
 function insights(){const mr=reels.filter(r=>r.uid===user.uid),mp=posts.filter(p=>p.uid===user.uid),ms=active().filter(x=>x.uid===user.uid);
@@ -772,7 +837,7 @@ if(GC)return groupConv();
 if(CH&&hid(CH))return'<div class="card"><button class="ab" data-a="cback" aria-label="Back">←</button><div class="empty">This chat isn’t available.</div></div>';
 if(CH){const mine=m=>m.from===user.uid,cc=chats.find(x=>x.id===cid(user.uid,CH)),rs=(cc&&cc['rs_'+CH]?.toMillis?.())||0;
 const L=msgs.filter(m=>!expired(m));SHOWN=L.length;
-return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button>${av(CH)}<span class="nm" data-a="user" data-u="${esc(CH)}" style="flex:1">${esc(nameOf(CH))}</span><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="audio" aria-label="Audio call">📞</button><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="video" aria-label="Video call">📹</button></div><div class="chips" style="margin-top:8px;align-items:center"><span class="mut">⏳ Disappearing</span>${TTLS.map(t=>`<button data-a="ttl" data-v="${t[0]}" class="${ttlOf(CH)===t[0]?'on':''}">${t[1]}</button>`).join('')}</div></div>
+return`<div class="card"><div class="row" style="align-items:center"><button class="ab" data-a="cback" aria-label="Back">←</button>${av(CH)}<span class="nm" data-a="user" data-u="${esc(CH)}" style="flex:1">${esc(nameOf(CH))}</span><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="audio" aria-label="Audio call">📞</button><button class="ico" data-a="xcall" data-u="${esc(CH)}" data-k="video" aria-label="Video call">📹</button></div><div class="chips" style="margin-top:8px;align-items:center"><span class="mut">⏳ Disappearing</span>${TTLS.map(t=>`<button data-a="ttl" data-v="${t[0]}" class="${ttlOf(CH)===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><div class="mut" id="typ" role="status"></div></div>
 <div class="card" id="msgs" data-u="${esc(CH)}" style="max-height:55vh;overflow-y:auto">${L.map(m=>`<div style="display:flex;justify-content:${mine(m)?'flex-end':'flex-start'};margin-bottom:6px"><span data-a="mact" data-id="${m.id}" style="cursor:pointer;max-width:80%;padding:8px 12px;border-radius:14px;word-break:break-word;background:${mine(m)?'var(--p)':'var(--bg)'};color:${mine(m)?'var(--pi)':'var(--ink)'}">${rpQ(m)}${m.img?`<img src="${esc(m.img)}" style="max-width:100%;border-radius:10px;display:block;margin-bottom:4px" alt="Photo">`:''}${m.reel?`<div data-a="rview" data-u="${esc(m.reel.uid)}" style="border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:4px;background:var(--s);color:var(--ink);cursor:pointer"><b>🎬 Reel by ${esc(nameOf(m.reel.uid))}</b><div>${esc(m.reel.caption||'')}</div></div>`:''}${m.post?`<div style="border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:4px;background:var(--s);color:var(--ink)"><b>${esc(nameOf(m.post.uid))}</b><div>${esc(m.post.text)}${m.post.img?' 📷':''}</div></div>`:''}${m.audio?`<div data-vm="${m.id}" data-d="${+m.dur||0}" style="display:flex;gap:10px;align-items:center;min-width:110px"><button class="ab" data-a="vplay" data-id="${m.id}" aria-label="Play voice message" style="color:inherit"><b>▶</b></button>🎤 <span>${mmss(+m.dur||0)}</span></div>`:''}${m.once?(mine(m)?`<i>① View once photo · ${m.vo?'sent':'opened'}</i>`:m.vo?`<button class="ab" data-a="vopen" data-id="${m.id}" style="color:inherit">① Tap to view photo once</button>`:'<i>① Photo opened</i>'):''}${m.img||m.audio||m.once?'':esc(m.text)}${m.exp?' <small style="opacity:.7">⏳</small>':''}${mine(m)?` <small style="opacity:.7">${rs>=tm(m)?'✓✓':'✓'}</small>`:''}</span></div>${rxHTML(m)}${MA===m.id?`<div class="rx" style="justify-content:${mine(m)?'flex-end':'flex-start'}">${RX.map(e=>`<button class="${(m.r||{})[user.uid]===e?'on':''}" data-a="react" data-id="${m.id}" data-e="${e}" style="font-size:18px">${e}</button>`).join('')}</div><div class="ev-i" style="justify-content:${mine(m)?'flex-end':'flex-start'};margin:-2px 0 6px"><button class="ab" data-a="mrep" data-id="${m.id}">↩ Reply</button>${mine(m)?`<button class="ab" data-a="mdel" data-id="${m.id}">🗑 Unsend</button>`:''}</div>`:''}`).join('')||'<div class="empty">Say hi 👋</div>'}</div>
 ${RPL?`<div class="ev-i" style="padding:4px 2px;color:inherit">↩ Replying to ${esc(nameOf(RPL.u))}: ${esc(RPL.t)} <button class="ab" data-a="mrx">✕</button></div>`:''}<div class="row" style="align-items:center"><label class="ico" style="cursor:pointer">📷<input type="file" id="mfile" accept="image/*" hidden></label><button class="ico" data-a="vonce" aria-pressed="${VO}" aria-label="View once photo" style="${VO?'background:var(--p);color:var(--pi);border-radius:50%':''}">①</button><input class="in" id="mi" maxlength="500" placeholder="Message" style="margin:0"><button class="ico" id="mic" aria-label="Hold to record a voice message">🎤</button><button class="btn" data-a="msend">Send</button></div><div class="mut" id="vst" role="status">${esc(VNOTE)}</div>${VO?'<div class="mut">View once is on: the next photo can be opened only one time.</div>':''}`}
 const l=chats.slice().sort((a,b)=>tm(b)-tm(a)).map(c=>({c,o:(c.members||[]).find(x=>x!==user.uid)})).filter(x=>x.o&&!hid(x.o));
@@ -796,6 +861,8 @@ ${extraCard()}
 ${mineHTML()}
 <div class="card"><h3 style="margin:0 0 8px">Appearance</h3><button class="btn ghost" data-a="theme">Toggle dark mode</button></div>
 <div class="card"><h3 style="margin:0 0 8px">Support</h3><a href="mailto:${SUPPORT}">${SUPPORT}</a><div style="margin-top:8px"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="terms.html#guidelines">Community Guidelines</a></div><div style="margin-top:8px"><a href="mailto:${SUPPORT}?subject=Filtrom%20problem%20report">Report a problem</a></div><div class="mut" style="margin-top:8px">Version ${VER}</div></div>
+<div class="card"><h3 style="margin:0 0 8px">Invite friends</h3><div class="mut" style="margin-bottom:8px">Anyone who opens your link or scans your code lands on your profile.</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" data-a="invite">Share my link</button><button class="btn ghost" data-a="qr">Show QR code</button></div></div>
+<div class="card"><h3 style="margin:0 0 8px">Data saver</h3><div class="mut" style="margin-bottom:8px">Reels and profile videos play only when you tap. Post photos load when you tap them. Applies to this phone only.</div><button class="${DS?'btn':'btn ghost'}" data-a="ds" aria-pressed="${DS}">${DS?'On ✓ · tap to turn off':'Off · tap to turn on'}</button></div>
 <div class="card"><h3 style="margin:0 0 8px;color:var(--red)">Danger zone</h3><div class="mut" style="margin-bottom:8px">Deleting your account removes your profile, posts, reels, stories and dreams. This cannot be undone.</div><button class="btn ghost" style="color:var(--red);border-color:var(--red)" data-a="delacc">Delete my account</button></div>
 <div class="card"><button class="btn" data-a="out">Log out</button></div>`}
 const active=()=>stories.filter(s=>Date.now()-tm(s)<864e5&&(s.uid===user.uid||(canSee(s.uid)&&(!s.cf||s.cf.includes(user.uid)))));
@@ -813,7 +880,7 @@ ${SV.show&&mine?`<div class="svl" data-a="sviews">${answersHTML(s)}<b>Viewed by<
 storyAV(s);if(!SV.show&&!(document.activeElement&&['sci','sqa'].includes(document.activeElement.id)))svT=setTimeout(nextStory,s.video?20000:s.poll||s.ask?12000:5000)}
 function reelsView(uid,only){const L=only||(uid?reels.filter(r=>r.uid===uid):vr()),lk=r=>(r.likes||[]).includes(user.uid);
 return`<div id="rl"></div>
-${L.length?L.map(r=>`<div class="card"><video class="rv" src="${esc(r.video)}" muted loop playsinline controls preload="metadata"></video><div class="row" style="margin-top:8px"><div style="flex:1;min-width:0"><span class="nm" data-a="user" data-u="${esc(r.uid)}">${esc(nameOf(r.uid))}</span> <span class="mut">· ${ago(tm(r))}</span><div class="txt" style="margin:2px 0 0">${esc(r.caption)}</div><div class="mut">🎵 ${esc(sndLabel(r))}</div></div></div><div class="acts"><button class="ab ${lk(r)?'lk':''}" data-a="rlike" data-id="${r.id}">${lk(r)?'♥':'♡'} ${(r.likes||[]).length}</button><button class="ab" data-a="rcm" data-id="${r.id}">💬 ${(r.comments||[]).length}</button><button class="ab" data-a="rshare" data-id="${r.id}">↗ Share</button><button class="ab ${(me().saved||[]).includes('r:'+r.id)?'sv':''}" data-a="rsave" data-id="${r.id}" aria-label="Save">${(me().saved||[]).includes('r:'+r.id)?'★':'☆'}</button><button class="ab" data-a="usesound" data-id="${r.id}">🎶 Use sound</button>${r.uid===user.uid?`<button class="ab sp" data-a="rdel" data-id="${r.id}">Delete</button>`:`<button class="ab sp" data-a="rep" data-k="reel" data-id="${r.id}" aria-label="Report">🚩</button>`}</div></div>`).join(''):'<div class="empty">No reels yet. Upload the first one.</div>'}`}
+${L.length?L.map(r=>`<div class="card"><video class="rv" src="${esc(r.video)}" muted loop playsinline controls preload="${DS?'none':'metadata'}"></video><div class="row" style="margin-top:8px"><div style="flex:1;min-width:0"><span class="nm" data-a="user" data-u="${esc(r.uid)}">${esc(nameOf(r.uid))}</span> <span class="mut">· ${ago(tm(r))}</span><div class="txt" style="margin:2px 0 0">${esc(r.caption)}</div><div class="mut">🎵 ${esc(sndLabel(r))}</div></div></div><div class="acts"><button class="ab ${lk(r)?'lk':''}" data-a="rlike" data-id="${r.id}">${lk(r)?'♥':'♡'} ${(r.likes||[]).length}</button><button class="ab" data-a="rcm" data-id="${r.id}">💬 ${(r.comments||[]).length}</button><button class="ab" data-a="rshare" data-id="${r.id}">↗ Share</button><button class="ab ${(me().saved||[]).includes('r:'+r.id)?'sv':''}" data-a="rsave" data-id="${r.id}" aria-label="Save">${(me().saved||[]).includes('r:'+r.id)?'★':'☆'}</button><button class="ab" data-a="usesound" data-id="${r.id}">🎶 Use sound</button>${r.uid===user.uid?`<button class="ab sp" data-a="rdel" data-id="${r.id}">Delete</button>`:`<button class="ab sp" data-a="rep" data-k="reel" data-id="${r.id}" aria-label="Report">🚩</button>`}</div></div>`).join(''):'<div class="empty">No reels yet. Upload the first one.</div>'}`}
 /* streak day = calendar day in India time, same formula as the Firestore rules */
 const dayNo=()=>Math.floor((Date.now()+19800000)/864e5);
 const streakOf=u=>u&&u.streakDay>=dayNo()-1?u.streak||0:0;
@@ -896,7 +963,10 @@ watch('stories',100,x=>stories=x);watch('reels',30,x=>reels=x);
 let DA=[],DM=[];const dm=()=>{dreams=[...new Map([...DM,...DA].map(d=>[d.id,d])).values()].sort((a,b)=>tm(b)-tm(a))};
 watch('dreams',60,x=>{DA=x;dm()});
 unsubs.push(fs.collection('dreams').where('uid','==',user.uid).onSnapshot(sn=>{DM=sn.docs.map(d=>({id:d.id,...d.data()}));dm();render()},e=>console.warn('my dreams:',e.message)));
-unsubs.push(fs.collection('chats').where('members','array-contains',user.uid).limit(50).onSnapshot(sn=>{chats=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{V.msg='Chats: '+e.message;render()}));
+CSIG='';TYP={};
+unsubs.push(fs.collection('chats').where('members','array-contains',user.uid).limit(50).onSnapshot(sn=>{chats=sn.docs.map(d=>({id:d.id,...d.data()}));typNote();
+/* do not redraw the screen when only someone's typing flag changed */
+const sig=JSON.stringify(chats.map(({typing,...c})=>c));if(sig===CSIG){paintTyping();return}CSIG=sig;render()},e=>{V.msg='Chats: '+e.message;render()}));
 unsubs.push(fs.collection('notifs').where('to','==',user.uid).limit(60).onSnapshot(sn=>{notifs=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{V.msg='Notifications: '+e.message;render()}));
 unsubs.push(fs.collection('users').limit(300).onSnapshot(sn=>{users={};sn.forEach(d=>users[d.id]={id:d.id,...d.data()});syncReq();render()},e=>{V.msg='Users: '+e.message;render()}));
 unsubs.push(()=>{if(postUn){postUn();postUn=null}});PLIM=20;subPosts();
@@ -960,9 +1030,9 @@ function hlRow(id,mine){const l=highlights.filter(h=>h.uid===id&&(h.items||[]).l
 if(!l.length)return mine?'<div class="mut" style="margin:0 0 10px">✨ Highlights: open one of your stories and tap “✨ Highlight” to keep it on your profile.</div>':'';
 return`<div class="strip">${l.map(h=>{const f=h.items[0],cv=f.img||f.thumb||'';return`<button class="st" data-a="hlopen" data-id="${h.id}">${cv?`<img class="av" style="width:60px;height:60px;box-shadow:0 0 0 2px var(--ln)" src="${esc(cv)}" alt="">`:`<span class="av" style="width:60px;height:60px;background:var(--p);box-shadow:0 0 0 2px var(--ln)">✨</span>`}<small>${esc(h.title)}</small></button>`}).join('')}</div>`}
 async function addHL(s){if(!s||s.hl)return;if(s.uid!==user.uid)return;const mine=highlights.filter(h=>h.uid===user.uid);
-if(s.cf&&!confirm('This is a Close Friends story. In a highlight it will be visible to everyone who can see your profile. Continue?'))return;
+if(s.cf&&!await uiConfirm('This is a Close Friends story. In a highlight it will be visible to everyone who can see your profile. Continue?'))return;
 const lst=mine.map((h,i)=>(i+1)+') '+h.title).join('\n');
-const v=(prompt(mine.length?'Add to an existing highlight (type its number) or create a new one (type a name):\n'+lst:'Name your highlight','')||'').trim();if(!v)return;
+const v=(await uiPrompt(mine.length?'Add to an existing highlight (type its number) or create a new one (type a name):\n'+lst:'Name your highlight','')||'').trim();if(!v)return;
 const ex=/^\d+$/.test(v)?mine[+v-1]:null,it={sid:s.id,t:tm(s),...(s.img?{img:s.img}:{}),...(s.video?{video:s.video}:{}),...(s.thumb?{thumb:s.thumb}:{}),...(s.sound?{sound:s.sound}:{}),...(s.tags?{tags:s.tags}:{}),...(s.tr?{tr:s.tr}:{})};
 if(ex){if((ex.items||[]).some(x=>x.sid===s.id))throw new Error('This story is already in that highlight.');if((ex.items||[]).length>=30)throw new Error('A highlight can hold up to 30 stories.');await fs.collection('highlights').doc(ex.id).update({items:FV().arrayUnion(it)})}
 else{if(mine.length>=20)throw new Error('You can have up to 20 highlights.');await fs.collection('highlights').add({uid:user.uid,title:v.slice(0,20),items:[it],time:FV().serverTimestamp()})}
@@ -1036,7 +1106,7 @@ else{await ref.update({following:FV().arrayUnion(u)});notify(u,'follow')}}
 else if(a==='like'){const p=posts.find(x=>x.id===id),l=(p.likes||[]).includes(user.uid);await fs.collection('posts').doc(id).update({likes:l?FV().arrayRemove(user.uid):FV().arrayUnion(user.uid)});if(!l)notify(p.uid,'like')}
 else if(a==='cmt'){open.has(id)?open.delete(id):open.add(id);RP=null;render()}
 else if(a==='send')sendC(id)
-else if(a==='del'){if(confirm('Delete this post?'))await fs.collection('posts').doc(id).delete()}
+else if(a==='del'){if(await uiConfirm('Delete this post?'))await fs.collection('posts').doc(id).delete()}
 else if(a==='noimg'){draft.file=null;draft.files=null;draft.pv=null;draft.prev='';render()}
 else if(a==='post'){const t=$('draft').value.trim(),po=(draft.poll||[]).map(x=>x.trim()).filter(Boolean),cb=draft.collab,sc=draft.sch?new Date(draft.sch).getTime():0;if(!t&&!draft.file&&!draft.poll)return;if(draft.poll&&po.length<2)throw new Error('A poll needs at least 2 options.');if(draft.sch!=null&&!(sc>Date.now()+60000))throw new Error('Pick a time in the future to schedule.');
 if(!user.emailVerified)throw new Error('Verify your email before posting.');
@@ -1050,7 +1120,7 @@ else if(a==='reel'){if(!user.emailVerified)throw new Error('Verify your email be
 b.disabled=true;const v=await upload(rfile,p=>{const o=$('rprog');if(o)o.textContent='Uploading '+p+'%'});
 await fs.collection('reels').add({uid:user.uid,video:v,thumb:cldThumb(v),caption:$('rc').value.trim(),time:FV().serverTimestamp(),likes:[]});rfile=null;V.msg='';render()}
 else if(a==='rlike'){const r=reels.find(x=>x.id===id),l=(r.likes||[]).includes(user.uid);await fs.collection('reels').doc(id).update({likes:l?FV().arrayRemove(user.uid):FV().arrayUnion(user.uid)})}
-else if(a==='rdel'){if(confirm('Delete this reel?'))await fs.collection('reels').doc(id).delete()}
+else if(a==='rdel'){if(await uiConfirm('Delete this reel?'))await fs.collection('reels').doc(id).delete()}
 else if(a==='dream'){const t=$('dt').value.trim();if(!t)return;if(!user.emailVerified)throw new Error('Verify your email before posting.');
 await fs.collection('dreams').add({uid:user.uid,text:t,time:FV().serverTimestamp(),supports:[],done:false});$('dt').value='';V.msg='';render()}
 else if(a==='dtick'){if(!user.emailVerified)throw new Error('Verify your email first.');b.disabled=true;await tickStreak();render()}
@@ -1065,8 +1135,8 @@ else if(!u)return;
 else if(a==='dcheer'){const on=(u.cheers||[]).includes(user.uid);await uref.update({cheers:on?FV().arrayRemove(user.uid):FV().arrayUnion(user.uid)});if(!on)notify(d.uid,'dcheer')}
 else if(a==='dcom'){const i=$('dc_'+uid2),t=i.value.trim();if(!t)return;if(isBad(t))throw new Error('Not posted: abusive language.');i.value='';await uref.update({comments:FV().arrayUnion({uid:user.uid,text:t,t:Date.now(),id:nid()})});notify(d.uid,'dcom')}
 else if(a==='dcdel'){const c=(u.comments||[]).find(x=>x.id===cd);if(c)await uref.update({comments:FV().arrayRemove(c)})}
-else if(a==='dudel'){if(!confirm('Delete this update?'))return;await uref.delete();await ref.update({ups:Math.max(0,(d.ups||1)-1),note:FV().delete(),noteAt:FV().delete()})}
-else if(a==='drep'){const c=cd?(u.comments||[]).find(x=>x.id===cd):null,tuid=c?c.uid:d.uid;if(tuid===user.uid)return;const why=prompt('Why are you reporting this? (spam, abuse, nudity, other)','spam');if(why===null)return;
+else if(a==='dudel'){if(!await uiConfirm('Delete this update?'))return;await uref.delete();await ref.update({ups:Math.max(0,(d.ups||1)-1),note:FV().delete(),noteAt:FV().delete()})}
+else if(a==='drep'){const c=cd?(u.comments||[]).find(x=>x.id===cd):null,tuid=c?c.uid:d.uid;if(tuid===user.uid)return;const why=await uiPrompt('Why are you reporting this? (spam, abuse, nudity, other)','spam');if(why===null)return;
 await fs.collection('reports').doc([user.uid,'d',did,uid2,cd].filter(Boolean).join('_')).set({by:user.uid,kind:c?'dcomment':'dupdate',tid:did,tuid,pk:uid2,cid:cd||'',txt:((c?c.text:u.text)||'Photo').slice(0,140),reason:why.trim().slice(0,100)||'other',time:FV().serverTimestamp()}).catch(()=>{throw new Error('You already reported this.')});alert('Report sent. Thank you ✓')}}
 catch(er){b.disabled=false;alert(er.message)}}
 else if(a==='react'){const m=msgs.find(x=>x.id===id);if(!m||!CH||hid(CH))return;const e2=b.dataset.e,on=(m.r||{})[user.uid]===e2;MA=null;
@@ -1079,13 +1149,13 @@ b.disabled=true;try{await fs.collection('stories').doc(s.id).collection('answers
 (sv.answered=sv.answered||{})[s.id]=true;if(SV===sv)showStory()}
 else if(a==='dsup'){const d=dreams.find(x=>x.id===id),l=(d.supports||[]).includes(user.uid);await fs.collection('dreams').doc(id).update({supports:l?FV().arrayRemove(user.uid):FV().arrayUnion(user.uid)})}
 else if(a==='ddone'){const d=dreams.find(x=>x.id===id);await fs.collection('dreams').doc(id).update({done:!d.done})}
-else if(a==='ddel'){if(confirm('Delete this dream?'))await delDream(id)}
+else if(a==='ddel'){if(await uiConfirm('Delete this dream?'))await delDream(id)}
 else if(a==='msg'){openChat(b.dataset.u)}
 else if(a==='cback'){closeChat();render()}
-else if(a==='msend'){const i=$('mi'),t=i.value.trim();if(!t)return;if(hid(CH))throw new Error('You can’t message this user.');i.value='';
+else if(a==='msend'){const i=$('mi'),t=i.value.trim();if(!t)return;setTyping(false);if(hid(CH))throw new Error('You can’t message this user.');i.value='';
 if(isBad(t)){await strike();return}
 const rp=RPL;RPL=null;await sendMsg(CH,{text:t,...(rp?{rp}:{})});render()}
-else if(a==='uname'){const v=(prompt('New username (3–20 letters, numbers, _)',me().name)||'').trim().toLowerCase();if(!v||v===me().name)return;
+else if(a==='uname'){const v=(await uiPrompt('New username (3–20 letters, numbers, _)',me().name)||'').trim().toLowerCase();if(!v||v===me().name)return;
 if(!/^[a-z0-9_]{3,20}$/.test(v))throw new Error('Username needs 3–20 letters, numbers or _.');
 if(Object.values(users).some(u=>u.name===v))throw new Error('That username is taken.');
 await fs.collection('users').doc(user.uid).update({name:v});await user.updateProfile({displayName:v});V.msg='';render()}
@@ -1100,11 +1170,11 @@ else if(a==='pwreset'){await auth.sendPasswordResetEmail(user.email);V.msg='Pass
 else if(a==='mk'){V.mk=b.dataset.m;render()}
 else if(a==='ap'){V.ap=b.dataset.m;V.q='';render()}
 else if(a==='ak'){V.ak=b.dataset.m;render()}
-else if(a==='cdel'){const k=b.dataset.k,c=allContent().find(x=>x.k===k&&x.id===id);if(!c)return;if(c.uid!==user.uid&&!isAdmin())return;if(!confirm('Delete this '+k+'? This can’t be undone.'))return;await delItem(k,id)}
-else if(a==='ccdel'){if(!isAdmin())return;const d=(b.dataset.k==='post'?posts:reels).find(x=>x.id===id),c=d&&(d.comments||[])[+b.dataset.i];if(!c||!confirm('Delete this comment?'))return;await fs.collection(CK[b.dataset.k]).doc(id).update({comments:FV().arrayRemove(c,...(d.comments||[]).filter(x=>x.p&&x.p===cidOf(c)))})}
-else if(a==='uall'){if(!isAdmin())return;const u=b.dataset.u,l=allContent().filter(c=>c.uid===u);if(!l.length){alert('This user has no loaded content.');return}if(!confirm('Delete ALL '+l.length+' posts, reels, stories and dreams by '+nameOf(u)+'?'))return;await Promise.all(l.map(c=>delItem(c.k,c.id)))}
+else if(a==='cdel'){const k=b.dataset.k,c=allContent().find(x=>x.k===k&&x.id===id);if(!c)return;if(c.uid!==user.uid&&!isAdmin())return;if(!await uiConfirm('Delete this '+k+'? This can’t be undone.'))return;await delItem(k,id)}
+else if(a==='ccdel'){if(!isAdmin())return;const d=(b.dataset.k==='post'?posts:reels).find(x=>x.id===id),c=d&&(d.comments||[])[+b.dataset.i];if(!c||!await uiConfirm('Delete this comment?'))return;await fs.collection(CK[b.dataset.k]).doc(id).update({comments:FV().arrayRemove(c,...(d.comments||[]).filter(x=>x.p&&x.p===cidOf(c)))})}
+else if(a==='uall'){if(!isAdmin())return;const u=b.dataset.u,l=allContent().filter(c=>c.uid===u);if(!l.length){alert('This user has no loaded content.');return}if(!await uiConfirm('Delete ALL '+l.length+' posts, reels, stories and dreams by '+nameOf(u)+'?'))return;await Promise.all(l.map(c=>delItem(c.k,c.id)))}
 else if(a==='af'){V.af=b.dataset.m;render()}
-else if(a==='sus'){if(!isAdmin())return;const r=prompt('Reason for suspension (shown to the user)','Violation of community rules');if(r===null)return;await fs.collection('users').doc(b.dataset.u).update({suspended:true,reason:r.slice(0,120),suspendedAt:FV().serverTimestamp()})}
+else if(a==='sus'){if(!isAdmin())return;const r=await uiPrompt('Reason for suspension (shown to the user)','Violation of community rules');if(r===null)return;await fs.collection('users').doc(b.dataset.u).update({suspended:true,reason:r.slice(0,120),suspendedAt:FV().serverTimestamp()})}
 else if(a==='unsus'){if(!isAdmin())return;await fs.collection('users').doc(b.dataset.u).update({suspended:false,reason:'',suspendedAt:FV().delete(),strikeAt:FV().delete()})}
 else if(a==='unstrike'){if(!isAdmin())return;const u=users[b.dataset.u];if(!u)return;const had=u.strikes||0,n=b.dataset.all?0:Math.max(0,had-1);
 await fs.collection('users').doc(u.id).update({strikes:n,strikeAt:FV().delete(),...(had>=3&&u.suspended?{suspended:false,reason:'',suspendedAt:FV().delete()}:{})})}
@@ -1121,6 +1191,11 @@ else if(a==='share'){SH=id;SHK='post';showShare()}
 else if(a==='shclose'){SH=null;showShare()}
 else if(a==='shareto'){if(SHK==='reel'){const r=reels.find(x=>x.id===SH);if(!r)return;if(!user.emailVerified)throw new Error('Verify your email first.');await sendMsg(b.dataset.u,{text:'Shared a reel',reel:{id:r.id,uid:r.uid,caption:(r.caption||'').slice(0,100)}});SH=null;showShare();openChat(b.dataset.u);return}const p=posts.find(x=>x.id===SH);if(!p)return;if(!user.emailVerified)throw new Error('Verify your email first.');
 await sendMsg(b.dataset.u,{text:'Shared a post',post:{id:p.id,uid:p.uid,text:(p.text||'').slice(0,140),img:!!p.img}});SH=null;showShare();openChat(b.dataset.u)}
+else if(a==='invite'){await invite()}
+else if(a==='qr'){try{await showQR()}catch(er){alert(er.message)}}
+else if(a==='ds'){DS=!DS;try{localStorage.setItem('filtrom-ds',DS?'1':'0')}catch(er){}render()}
+else if(a==='dsload'){const u=b.dataset.src;dsSeen.add(u);const im=document.createElement('img');im.className='pic';im.src=u;im.alt=b.dataset.alt;b.replaceWith(im)}
+else if(a==='rtap'&&DS&&!b.getAttribute('src')){b.src=b.dataset.src;b.muted=RM;b.play().catch(()=>{b.muted=true;b.play().catch(()=>{})});viewReel(b.closest('.rs').dataset.id)}
 else if(a==='rtap'){RM=!RM;document.querySelectorAll('.rs video').forEach(v=>v.muted=RM);document.querySelectorAll('.rmu').forEach(m=>m.textContent=RM?'🔇 Tap for sound':'🔊')}
 else if(a==='studio'){studioOpen()}
 else if(a==='priv'){const nv=!me().private;
@@ -1147,25 +1222,25 @@ else if(a==='ssend'){const i=$('sci'),t=i?i.value.trim():'';if(!t)return;if(!use
 const c={uid:user.uid,text:t,t:Date.now()};s.comments=(s.comments||[]).concat(c);SV.sent=s.id;showStory();
 await fs.collection('stories').doc(s.id).update({comments:FV().arrayUnion(c)});notify(s.uid,'scomment')}
 else if(a==='rremix'){const r=reels.find(x=>x.id===id);if(r){if(!user.emailVerified)throw new Error('Verify your email before making a reel.');remix(r)}}
-else if(a==='rstory'){const r=reels.find(x=>x.id===id);if(!r)return;if(!user.emailVerified)throw new Error('Verify your email first.');if(!confirm('Add this reel to your story?'))return;
+else if(a==='rstory'){const r=reels.find(x=>x.id===id);if(!r)return;if(!user.emailVerified)throw new Error('Verify your email first.');if(!await uiConfirm('Add this reel to your story?'))return;
 await fs.collection('stories').add({uid:user.uid,video:r.video,thumb:r.thumb||'',reelId:r.id,time:FV().serverTimestamp(),...(r.uid!==user.uid?{tags:[{u:r.uid,x:.5,y:.86}]}:{})});if(r.uid!==user.uid)notify(r.uid,'stag');V.msg='Added to your story ✓';render()}
 else if(a==='stagu'){SV=null;showStory();V.t='me';V.u=b.dataset.u;render();scrollTo(0,0)}
-else if(a==='blk'){const u=b.dataset.u;if(!confirm('Block '+nameOf(u)+'? You won’t see each other’s posts, reels, stories or chats.'))return;
+else if(a==='blk'){const u=b.dataset.u;if(!await uiConfirm('Block '+nameOf(u)+'? You won’t see each other’s posts, reels, stories or chats.'))return;
 await fs.collection('users').doc(user.uid).update({blocked:FV().arrayUnion(u),following:FV().arrayRemove(u),requested:FV().arrayRemove(u),approved:FV().arrayRemove(u),close:FV().arrayRemove(u)});V.msg='Blocked ✓';render()}
 else if(a==='pollt'){draft.poll=draft.poll?null:['',''];render()}
 else if(a==='polladd'){if(draft.poll&&draft.poll.length<4)draft.poll.push('');render()}
 else if(a==='schedt'){draft.sch=draft.sch==null?'':null;render()}
-else if(a==='collabt'){if(draft.collab){draft.collab=null;render();return}const n=(prompt('Collaborator username')||'').trim().toLowerCase();if(!n)return;const u=Object.values(users).find(x=>x.name===n);if(!u||u.id===user.uid||hid(u.id))throw new Error('User not found.');draft.collab=u.id;render()}
+else if(a==='collabt'){if(draft.collab){draft.collab=null;render();return}const n=(await uiPrompt('Collaborator username')||'').trim().toLowerCase();if(!n)return;const u=Object.values(users).find(x=>x.name===n);if(!u||u.id===user.uid||hid(u.id))throw new Error('User not found.');draft.collab=u.id;render()}
 else if(a==='pvote'){await fs.collection('posts').doc(id).update({['votes.'+user.uid]:+b.dataset.i})}
 else if(a==='ppin'){const pn=me().pins||[],on=pn.includes(id);if(!on&&pn.length>=3)throw new Error('You can pin up to 3 posts. Unpin one first.');await fs.collection('users').doc(user.uid).update({pins:on?FV().arrayRemove(id):FV().arrayUnion(id)})}
 else if(a==='cacc'){await fs.collection('posts').doc(id).update({cok:true})}
 else if(a==='cdec'){await fs.collection('posts').doc(id).update({cok:'no'})}
-else if(a==='note'){const t=prompt('Your note (max 60 characters). Leave empty to remove it.',noteOf(user.uid));if(t===null)return;const x=t.trim().slice(0,60);if(x&&isBad(x))throw new Error('Please keep notes respectful.');await fs.collection('users').doc(user.uid).update({note:x?{t:x,e:Date.now()+864e5}:FV().delete()})}
-else if(a==='parch'){if(confirm('Archive this post? It will be hidden but not deleted.'))await fs.collection('posts').doc(id).update({arch:true})}
+else if(a==='note'){const t=await uiPrompt('Your note (max 60 characters). Leave empty to remove it.',noteOf(user.uid));if(t===null)return;const x=t.trim().slice(0,60);if(x&&isBad(x))throw new Error('Please keep notes respectful.');await fs.collection('users').doc(user.uid).update({note:x?{t:x,e:Date.now()+864e5}:FV().delete()})}
+else if(a==='parch'){if(await uiConfirm('Archive this post? It will be hidden but not deleted.'))await fs.collection('posts').doc(id).update({arch:true})}
 else if(a==='punarch'){await fs.collection('posts').doc(id).update({arch:FV().delete()});ARCH=ARCH.filter(p=>p.id!==id);render()}
 else if(a==='scol'){V.sc=b.dataset.m;render()}
-else if(a==='pcoll'){const k=b.dataset.k,co={...(me().coll||{})},names=Object.keys(co).filter(n=>co[n].length),t=prompt('Folder name (new or existing). Leave empty to remove from folder.'+(names.length?'\nYour folders: '+names.join(', '):''));if(t===null)return;const n=t.trim().slice(0,24);Object.keys(co).forEach(x=>{co[x]=(co[x]||[]).filter(y=>y!==k);if(!co[x].length)delete co[x]});if(n)co[n]=(co[n]||[]).concat(k);await fs.collection('users').doc(user.uid).update({coll:co})}
-else if(a==='cwadd'){const t=prompt('Word or phrase to hide from comments');if(!t||!t.trim())return;await fs.collection('users').doc(user.uid).update({cfw:FV().arrayUnion(t.trim().toLowerCase().slice(0,30))})}
+else if(a==='pcoll'){const k=b.dataset.k,co={...(me().coll||{})},names=Object.keys(co).filter(n=>co[n].length),t=await uiPrompt('Folder name (new or existing). Leave empty to remove from folder.'+(names.length?'\nYour folders: '+names.join(', '):''));if(t===null)return;const n=t.trim().slice(0,24);Object.keys(co).forEach(x=>{co[x]=(co[x]||[]).filter(y=>y!==k);if(!co[x].length)delete co[x]});if(n)co[n]=(co[n]||[]).concat(k);await fs.collection('users').doc(user.uid).update({coll:co})}
+else if(a==='cwadd'){const t=await uiPrompt('Word or phrase to hide from comments');if(!t||!t.trim())return;await fs.collection('users').doc(user.uid).update({cfw:FV().arrayUnion(t.trim().toLowerCase().slice(0,30))})}
 else if(a==='cwdel'){await fs.collection('users').doc(user.uid).update({cfw:FV().arrayRemove(b.dataset.w)})}
 else if(a==='rstt'){const u=b.dataset.u,on=(me().rst||[]).includes(u);await fs.collection('users').doc(user.uid).update({rst:on?FV().arrayRemove(u):FV().arrayUnion(u)});V.msg=on?'Unrestricted ✓':'Restricted ✓';render()}
 else if(a==='unrst'){await fs.collection('users').doc(user.uid).update({rst:FV().arrayRemove(b.dataset.u)})}
@@ -1178,11 +1253,11 @@ else if(a==='rep'){const k=b.dataset.k,cd=b.dataset.c||'',pk=b.dataset.pk||'';if
 if(k==='user'){tuid=id;txt=nameOf(id)}
 else if(k==='post'||k==='reel'){const d=(k==='post'?posts:reels).find(x=>x.id===id);if(!d)return;tuid=d.uid;txt=(d.text||d.caption||'').slice(0,140)}
 else{const d=(pk==='post'?posts:reels).find(x=>x.id===id),c=d&&(d.comments||[]).find(x=>cidOf(x)===cd);if(!c)return;tuid=c.uid;txt=(c.text||'').slice(0,140)}
-if(!tuid||tuid===user.uid)return;const why=prompt('Why are you reporting this? (spam, abuse, nudity, other)','spam');if(why===null)return;
+if(!tuid||tuid===user.uid)return;const why=await uiPrompt('Why are you reporting this? (spam, abuse, nudity, other)','spam');if(why===null)return;
 await fs.collection('reports').doc([user.uid,k,id,cd].filter(Boolean).join('_')).set({by:user.uid,kind:k,tid:id,tuid,pk,cid:cd,txt,reason:why.trim().slice(0,100)||'other',time:FV().serverTimestamp()}).catch(er=>{throw new Error(er.code==='permission-denied'?'You already reported this (or reports are not enabled yet).':er.message)});
 V.msg='Report sent. Thank you ✓';render()}
 else if(a==='rpdel'){if(!isAdmin())return;await fs.collection('reports').doc(id).delete()}
-else if(a==='rpact'){if(!isAdmin())return;const r=reports.find(x=>x.id===id);if(!r||!confirm('Delete this '+r.kind+'? This can’t be undone.'))return;
+else if(a==='rpact'){if(!isAdmin())return;const r=reports.find(x=>x.id===id);if(!r||!await uiConfirm('Delete this '+r.kind+'? This can’t be undone.'))return;
 if(r.kind==='dupdate'){const dr=fs.collection('dreams').doc(r.tid);await dr.collection('updates').doc(r.pk).delete().catch(()=>{});await dr.update({note:FV().delete(),noteAt:FV().delete()}).catch(()=>{})}
 else if(r.kind==='dcomment'){const ur=fs.collection('dreams').doc(r.tid).collection('updates').doc(r.pk),sn=await ur.get(),c=sn.exists&&(sn.data().comments||[]).find(x=>x.id===r.cid);if(c)await ur.update({comments:FV().arrayRemove(c)})}
 else if(r.kind==='dream')await delDream(r.tid);
@@ -1197,7 +1272,7 @@ else{showOV();const i=$('rci');if(i){if(!i.value)i.value='@'+RP.n+' ';i.focus()}
 else if(a==='crepx'){RP=null;V.msg='';render();if(OV)showOV()}
 else if(a==='hladd'){clearTimeout(svT);try{await addHL(SV.l[SV.i])}catch(er){alert(er.message)}showStory()}
 else if(a==='hlopen'){const h=highlights.find(x=>x.id===id);if(!h)return;SV={l:(h.items||[]).map((i,n)=>({...i,id:'hl_'+h.id+'_'+n,uid:h.uid,hl:true,time:{toMillis:()=>i.t||Date.now()}})),i:0,hl:h.id};showStory()}
-else if(a==='hlrm'){const s=SV.l[SV.i],h=highlights.find(x=>x.id===SV.hl);if(!h||!confirm('Remove this story from the highlight?'))return;const items=(h.items||[]).filter(x=>x.sid!==s.sid);
+else if(a==='hlrm'){const s=SV.l[SV.i],h=highlights.find(x=>x.id===SV.hl);if(!h||!await uiConfirm('Remove this story from the highlight?'))return;const items=(h.items||[]).filter(x=>x.sid!==s.sid);
 if(!items.length){await fs.collection('highlights').doc(h.id).delete();SV=null;showStory();return}
 await fs.collection('highlights').doc(h.id).update({items});SV.l.splice(SV.i,1);if(SV.i>=SV.l.length)SV=null;showStory()}
 else if(a==='more'){PLIM+=20;subPosts()}
@@ -1207,9 +1282,9 @@ else if(a==='mrx'){RPL=null;render()}
 else if(a==='mdel'){await fs.collection('chats').doc(cid(user.uid,CH)).collection('messages').doc(id).delete();MA=null;render()}
 else if(a==='sset'){await fs.collection('users').doc(user.uid).update({set:{...(me().set||{}),msg:b.dataset.v}})}
 else if(a==='ssw'){await fs.collection('users').doc(user.uid).update({set:{...(me().set||{}),[b.dataset.k]:b.checked}})}
-else if(a==='delacc'){if(prompt('This permanently deletes your account and content. Type DELETE to confirm.')!=='DELETE')return;
+else if(a==='delacc'){if(await uiPrompt('This permanently deletes your account and content. Type DELETE to confirm.')!=='DELETE')return;
 const prov=(user.providerData[0]||{}).providerId;
-try{if(prov==='google.com')await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());else{const pw=prompt('Enter your password to confirm');if(!pw)return;await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pw))}}catch(e){throw new Error('Could not confirm: '+e.message.replace('Firebase: ',''))}
+try{if(prov==='google.com')await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());else{const pw=await uiPrompt('Enter your password to confirm');if(!pw)return;await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pw))}}catch(e){throw new Error('Could not confirm: '+e.message.replace('Firebase: ',''))}
 V.msg='Deleting your account…';render();
 for(const c of ['posts','reels','stories','dreams','highlights']){const sn=await fs.collection(c).where('uid','==',user.uid).get();for(const d of sn.docs)await (c==='dreams'?delDream(d.id):d.ref.delete()).catch(()=>{})}
 await fs.collection('users').doc(user.uid).delete();await user.delete()}
@@ -1217,13 +1292,13 @@ else if(a==='tag'){V.t='explore';V.q='#'+b.dataset.t;V.u=null;render();scrollTo(
 else if(a==='rsq'){V.q=b.dataset.q;render()}
 else if(a==='rsx'){try{localStorage.removeItem('filtrom-rs')}catch(e){}render()}
 else if(a==='popt'){PO=PO===id?null:id;render()}
-else if(a==='pedit'){const p=posts.find(x=>x.id===id);const v=prompt('Edit caption',p.text||'');if(v===null)return;await fs.collection('posts').doc(id).update({text:v.slice(0,500),edited:true});PO=null}
-else if(a==='plink'){const u=location.origin+location.pathname+'?post='+id;try{await navigator.clipboard.writeText(u);V.msg='Link copied'}catch(e){prompt('Copy this link',u)}PO=null;render()}
+else if(a==='pedit'){const p=posts.find(x=>x.id===id);const v=await uiPrompt('Edit caption',p.text||'');if(v===null)return;await fs.collection('posts').doc(id).update({text:v.slice(0,500),edited:true});PO=null}
+else if(a==='plink'){const u=location.origin+location.pathname+'?post='+id;try{await navigator.clipboard.writeText(u);V.msg='Link copied'}catch(e){await uiPrompt('Copy this link',u)}PO=null;render()}
 else if(a==='pni'){NH.add(id);try{localStorage.setItem('filtrom-nh',JSON.stringify([...NH].slice(-300)))}catch(e){}PO=null;render()}
 else if(a==='pmute'){await fs.collection('users').doc(user.uid).update({muted:FV().arrayUnion(b.dataset.u)});PO=null}
 else if(a==='unmute'){await fs.collection('users').doc(user.uid).update({muted:FV().arrayRemove(b.dataset.u)})}
 else if(a==='nread'){markRead()}
-else if(a==='bio'){const v=prompt('Write your bio (max 120 characters)',me().bio||'');if(v!==null)await fs.collection('users').doc(user.uid).update({bio:v.slice(0,120)})}
+else if(a==='bio'){const v=await uiPrompt('Write your bio (max 120 characters)',me().bio||'');if(v!==null)await fs.collection('users').doc(user.uid).update({bio:v.slice(0,120)})}
 }catch(err){V.msg=AERR[err.code]||err.message.replace('Firebase: ','');b.disabled=false;render();if(['chemail','chpw'].includes(a))scrollTo(0,0)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.dataset.cid)sendC(e.target.dataset.cid);if(e.target.id==='q')saveRS(V.q);if(e.target.id==='mi')document.querySelector('[data-a=msend]').click();if(e.target.id==='rci')document.querySelector('[data-a=rcsend]').click();if(e.target.id==='sci')document.querySelector('[data-a=ssend]').click();if(e.target.id==='sqa')document.querySelector('[data-a=sqsend]').click();if(e.target.id==='ap')document.querySelector('[data-a=auth]').click()});
 document.addEventListener('input',e=>{if(e.target.id==='sq'&&OV){OV.q=e.target.value;showOV()}if(e.target.id==='draft')draft.text=e.target.value;if(e.target.dataset.po!=null&&draft.poll)draft.poll[+e.target.dataset.po]=e.target.value;if(e.target.id==='schd')draft.sch=e.target.value;if(e.target.id==='aq'){V.q=e.target.value;render()}if(e.target.id==='q'){V.q=e.target.value;$('res').innerHTML=resHTML()}});
@@ -1297,13 +1372,13 @@ else if(a==='gopen'){gOpen(id)}
 else if(a==='ginfo'){GM={k:'info',id:GC,sel:new Set()};showGM()}
 else if(a==='gaddp'){GM={k:'add',id:GM.id,sel:new Set(),q:''};showGM()}
 else if(a==='gaddok'){if(!g||!GM.sel.size)return;const ids=[...GM.sel];await fs.collection('groups').doc(g.id).update({members:FV().arrayUnion(...ids)});await gSys(g.id,nameOf(user.uid)+' added '+ids.map(nameOf).join(', '));ids.forEach(u=>notify(u,'gadd'));GM={k:'info',id:g.id,sel:new Set()};showGM()}
-else if(a==='grename'){const n=(prompt('Group name',g.name||'')||'').trim().slice(0,30);if(!n)return;if(isBad(n))throw new Error('Please choose a different group name.');await fs.collection('groups').doc(g.id).update({name:n});await gSys(g.id,nameOf(user.uid)+' renamed the group to “'+n+'”')}
+else if(a==='grename'){const n=(await uiPrompt('Group name',g.name||'')||'').trim().slice(0,30);if(!n)return;if(isBad(n))throw new Error('Please choose a different group name.');await fs.collection('groups').doc(g.id).update({name:n});await gSys(g.id,nameOf(user.uid)+' renamed the group to “'+n+'”')}
 else if(a==='gadmin'){await fs.collection('groups').doc(g.id).update({admins:FV().arrayUnion(b.dataset.u)});await gSys(g.id,nameOf(b.dataset.u)+' is now an admin')}
-else if(a==='grm'){const u=b.dataset.u;if(!confirm('Remove '+nameOf(u)+' from the group?'))return;await gSys(g.id,nameOf(user.uid)+' removed '+nameOf(u));await fs.collection('groups').doc(g.id).update({members:FV().arrayRemove(u),admins:FV().arrayRemove(u)})}
-else if(a==='gleave'){if(!confirm('Leave this group?'))return;const others=(g.members||[]).filter(x=>x!==user.uid);
+else if(a==='grm'){const u=b.dataset.u;if(!await uiConfirm('Remove '+nameOf(u)+' from the group?'))return;await gSys(g.id,nameOf(user.uid)+' removed '+nameOf(u));await fs.collection('groups').doc(g.id).update({members:FV().arrayRemove(u),admins:FV().arrayRemove(u)})}
+else if(a==='gleave'){if(!await uiConfirm('Leave this group?'))return;const others=(g.members||[]).filter(x=>x!==user.uid);
 if(isGAdmin(g)&&!(g.admins||[]).some(x=>x!==user.uid)&&others.length)throw new Error('You are the only admin. Make someone else admin first.');
 await gSys(g.id,nameOf(user.uid)+' left');await fs.collection('groups').doc(g.id).update({members:FV().arrayRemove(user.uid),admins:FV().arrayRemove(user.uid)});GM=null;showGM();closeChat();render()}
-else if(a==='gdelete'){if(!confirm('Delete this group for everyone? Messages will be removed.'))return;const gid=g.id;GM=null;showGM();closeChat();await gWipe(gid);await fs.collection('groups').doc(gid).delete();render()}
+else if(a==='gdelete'){if(!await uiConfirm('Delete this group for everyone? Messages will be removed.'))return;const gid=g.id;GM=null;showGM();closeChat();await gWipe(gid);await fs.collection('groups').doc(gid).delete();render()}
 else if(a==='gsend'){const i=$('gi'),t=i.value.trim();if(!t||!g)return;if(!user.emailVerified)throw new Error('Verify your email first.');i.value='';if(isBad(t)){await strike();return}const rp=GRP;GRP=null;await gSend({text:t,...(rp?{rp}:{})});render()}
 else if(a==='gmact'){GMA=GMA===id?null:id;render()}
 else if(a==='gmrx'){GRP=null;render()}
@@ -1490,7 +1565,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 if(!/^(lvstart|lvwatch|lvend|lvleave|lvsend|lvheart|lvmic|lvflip)$/.test(a))return;
 try{if(a==='lvstart')await liveStart();
 else if(a==='lvwatch')await liveWatch(b.dataset.u);
-else if(a==='lvend'){if(confirm('End your live video?'))await liveFinish('end')}
+else if(a==='lvend'){if(await uiConfirm('End your live video?'))await liveFinish('end')}
 else if(a==='lvleave')await liveFinish('leave');
 else if(a==='lvsend'){const L=LIVE,i=$('lvi');if(!L||!i)return;const t=i.value.trim();if(!t)return;if(!user.emailVerified)throw new Error('Verify your email first.');i.value='';if(isBad(t)){await strike();return}
 await L.ref.collection('chat').add({from:user.uid,t,s:L.sid,time:FV().serverTimestamp()})}
@@ -1503,8 +1578,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lvi')
 let BK=false,BKT=0;
 function bkToast(t){let el=$('bkt');if(!el){el=document.createElement('div');el.id='bkt';el.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:300;pointer-events:none';document.body.appendChild(el)}el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none'},1800)}
 const bkShOpen=()=>{const e=$('sh');return!!e&&e.style.display==='flex'};
-const bkDeep=()=>!!(CALL||LIVE||INC||$('vov')||GM||SE||ST||SV||OV||bkShOpen()||CH||GC||V.u||V.t!=='home');
+const bkDeep=()=>!!(DLG||CALL||LIVE||INC||$('vov')||GM||SE||ST||SV||OV||bkShOpen()||CH||GC||V.u||V.t!=='home');
 function backStep(){
+if(DLG){DLG();return true}
 if(CALL||LIVE||INC)return true;
 if($('vov')){closeOnce();return true}
 if(GM){GM=null;showGM();return true}
@@ -1521,13 +1597,13 @@ try{history.pushState({b:1},'');BK=true}catch(e){}
 addEventListener('popstate',()=>{BK=false;if(!user)return;if(backStep()){try{history.pushState({b:1},'')}catch(e){}BK=true;return}bkToast('Press back again to exit')});
 setInterval(()=>{if(!BK&&user&&bkDeep()){try{history.pushState({b:1},'')}catch(e){}BK=true}},300);
 if(!missing.length){firebase.initializeApp(FB);auth=firebase.auth();fs=firebase.firestore();fs.settings({experimentalAutoDetectLongPolling:true});
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});setTimeout(()=>{if(!authReady){authReady=true;render()}},5000);
-auth.onAuthStateChanged(async u=>{authReady=true;unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];reports=[];highlights=[];RP=null;fxReset();closeChat();V.msg=V.msg&&u?V.msg:'';
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});setTimeout(()=>{if(!authReady){authReady=true;render()}},wasIn()?20000:5000);
+auth.onAuthStateChanged(async u=>{authReady=true;BOOT=Date.now();setTimeout(()=>{if(user&&!me())render()},10500);try{localStorage.setItem('filtrom-in',u?'1':'')}catch(e){}unsubs.forEach(f=>f());unsubs=[];user=u;users={};posts=[];stories=[];reels=[];dreams=[];chats=[];notifs=[];reports=[];highlights=[];RP=null;fxReset();closeChat();V.msg=V.msg&&u?V.msg:'';
 if(u){if(!signing){try{const r=fs.collection('users').doc(u.uid),s=await r.get();
 if(!s.exists){const g=u.providerData.some(p=>p.providerId==='google.com');
-if(g){const age=+prompt('Enter your age to continue');if(!age||age<10){await u.delete().catch(()=>auth.signOut());V.msg='You must be at least 10 years old to join.';render();return}}
+if(g){const age=+await uiPrompt('Enter your age to continue');if(!age||age<10){await u.delete().catch(()=>auth.signOut());V.msg='You must be at least 10 years old to join.';render();return}}
 await r.set({name:((u.displayName||u.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16)||'user')+(g?Math.floor(100+Math.random()*900):''),bio:'',following:[],color:COLORS[Math.floor(Math.random()*COLORS.length)]})}}catch(e){V.msg='Profile: '+e.message}}
-startSync();setTimeout(beat,3000);if(DL)setTimeout(openDL,1500)}
+startSync();setTimeout(beat,3000);if(DL)setTimeout(openDL,1500);if(INVITE)setTimeout(openInvite,1500)}
 render()})}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
