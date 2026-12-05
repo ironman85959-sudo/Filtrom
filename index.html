@@ -220,10 +220,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior-y:contain}
 const FB={apiKey:"AIzaSyANSg5b44Rr46blhoSPRvZYR7cB-oGxfu0",authDomain:"filtrom-dd311.firebaseapp.com",projectId:"filtrom-dd311",appId:"1:959893717312:web:b3b2b77b36ab1fc80d7aa5"};
 const SUPA_URL="https://kgdjbenofergrsxhnpro.supabase.co",SUPA_KEY="sb_publishable_ptB91aPtkV3mWjf1lqyDCg_X7hJe5M4",BUCKET="uploads",CLD="axtvokee",CLD_PRESET="Filtrom";
 /* Never put the service-role key or any private key in this file. */
+let SPL=[{name:'Main',url:SUPA_URL,key:SUPA_KEY,bucket:BUCKET}],SPA=0,CPL=[{name:'Main',cloud:CLD,preset:CLD_PRESET}],CPA=0;
 const ADMIN='kuttabhai1222@gmail.com',SUPPORT=ADMIN;
 
 const $=id=>document.getElementById(id);
-const VER='v33 · studio tool tabs, video keyframes, permissions';
+const VER='v35 · multi Supabase + Cloudinary storage';
 const WV=/; wv\)/i.test(navigator.userAgent)||location.protocol==='file:';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#3b4cca','#d6336c','#0b8a6f','#c2570c','#7048e8','#1c7ed6'];
@@ -258,14 +259,15 @@ if(onProg)x.upload.onprogress=e=>{if(e.lengthComputable)onProg(Math.round(e.load
 x.onload=()=>x.status<300?res(x.responseText):rej(new Error(`Upload failed (${x.status}): ${x.responseText}`));
 x.onerror=()=>rej(new Error('Upload failed: network error'));x.send(body)})}
 /* videos -> Cloudinary, photos -> Supabase Storage */
+async function cldUp(file,name,onProg){let err;for(let k=0;k<CPL.length;k++){const P=CPL[(CPA+k)%CPL.length],fd=new FormData();name?fd.append('file',file,name):fd.append('file',file);fd.append('upload_preset',P.preset);
+try{const r=JSON.parse(await xhrPost(`https://api.cloudinary.com/v1_1/${P.cloud}/video/upload`,fd,{},onProg));if(r.secure_url){if(k)CPA=(CPA+k)%CPL.length;return r.secure_url}err=new Error('Video upload failed')}catch(e){err=e}}
+throw err||new Error('Video upload failed')}
 async function upload(file,onProg){
-if(file.type.startsWith('video/')||file instanceof Blob&&file.type.startsWith('video/')){const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLD_PRESET);
-const r=JSON.parse(await xhrPost(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`,fd,{},onProg));
-if(!r.secure_url)throw new Error('Video upload failed');return r.secure_url}
+if(file.type.startsWith('video/')||file instanceof Blob&&file.type.startsWith('video/')){return await cldUp(file,null,onProg)}
 const blob=await toBlob(file),path=`photos/${user.uid}/${Date.now()}.jpg`;
-const hd={apikey:SUPA_KEY,'Content-Type':'image/jpeg'};if(SUPA_KEY.startsWith('eyJ'))hd.Authorization='Bearer '+SUPA_KEY;
-await xhrPost(`${SUPA_URL}/storage/v1/object/${BUCKET}/${path}`,blob,hd,onProg);
-return `${SUPA_URL}/storage/v1/object/public/${BUCKET}/${path}`}
+let err;for(let k=0;k<SPL.length;k++){const P=SPL[(SPA+k)%SPL.length],hd={apikey:P.key,'Content-Type':'image/jpeg'};if(P.key.startsWith('eyJ'))hd.Authorization='Bearer '+P.key;
+try{await xhrPost(`${P.url}/storage/v1/object/${P.bucket}/${path}`,blob,hd,onProg);if(k)SPA=(SPA+k)%SPL.length;return `${P.url}/storage/v1/object/public/${P.bucket}/${path}`}catch(e){err=e}}
+throw err||new Error('Upload failed')}
 /* photo: Supabase URL; falls back to old inline data if upload fails */
 async function photo(file){try{return await upload(file)}catch(e){return await imgData(file)}}
 const cldThumb=u=>/res\.cloudinary\.com\/.+\/video\/upload\//.test(u)?u.replace('/video/upload/','/video/upload/so_0,w_270,h_480,c_fill,f_jpg/').replace(/\.[a-z0-9]+$/i,'.jpg'):'';
@@ -875,9 +877,8 @@ function vEnd(send){const v=VR;if(!v)return;v.held=false;VR=null;if(!v.rec)retur
 const vCancel=()=>vEnd(false);
 function vRelease(send){if(!VR)return;vEnd(send);if(REDRAW){REDRAW=false;render()}}
 async function vSend(v,blob){const rp=RPL;RPL=null;vNote('Sending voice message…');
-try{const fd=new FormData();fd.append('file',blob,'voice.webm');fd.append('upload_preset',CLD_PRESET);
-const r=JSON.parse(await xhrPost(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`,fd,{}));if(!r.secure_url)throw new Error('Upload failed');
-await sendMsg(v.to,{text:'🎤 Voice message',audio:r.secure_url,dur:Math.max(1,Math.round(v.dur)),...(rp?{rp}:{})});vCountUp();vNote('');render()}
+try{const au=await cldUp(blob,'voice.webm');
+await sendMsg(v.to,{text:'🎤 Voice message',audio:au,dur:Math.max(1,Math.round(v.dur)),...(rp?{rp}:{})});vCountUp();vNote('');render()}
 catch(e){vNote('Voice message not sent. Check your connection and try again.');render()}}
 function vStopPlay(){if(AP){AP.a.pause();AP=null;vPaint()}}
 function vPaint(){document.querySelectorAll('[data-vm]').forEach(el=>{const on=AP&&AP.id===el.dataset.vm;el.querySelector('b').textContent=on&&!AP.a.paused?'⏸':'▶';el.querySelector('span').textContent=mmss(on?AP.a.currentTime:+el.dataset.d)})}
@@ -929,7 +930,7 @@ function settingsView(){return`<div class="card"><h3 style="margin:0 0 8px">Acco
 ${loginCard()}
 <div class="card"><h3 style="margin:0 0 8px">Privacy</h3><div class="mut" style="margin-bottom:8px">${me().private?'Private account: only people you approve can see your posts, stories, reels and dreams. New followers must send a request.':'Public account: everyone can see your posts, stories, reels and dreams.'}</div><button class="btn ${me().private?'':'ghost'}" data-a="priv">${me().private?'🔒 Private · tap to make public':'🌍 Public · tap to make private'}</button></div>
 ${prefCard()}${mutedCard()}
-${safetyCard()}
+${safetyCard()}${isAdmin()?storageCard()+cloudCard():''}
 ${extraCard()}
 ${mineHTML()}
 <div class="card"><h3 style="margin:0 0 8px">Appearance</h3><button class="btn ghost" data-a="theme">Toggle dark mode</button></div>
@@ -1044,6 +1045,7 @@ unsubs.push(fs.collection('notifs').where('to','==',user.uid).limit(60).onSnapsh
 unsubs.push(fs.collection('users').limit(300).onSnapshot(sn=>{users={};sn.forEach(d=>users[d.id]={id:d.id,...d.data()});syncReq();render()},e=>{V.msg='Users: '+e.message;render()}));
 unsubs.push(()=>{if(postUn){postUn();postUn=null}});PLIM=20;subPosts();
 unsubs.push(fs.collection('highlights').orderBy('time','desc').limit(200).onSnapshot(sn=>{highlights=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('highlights:',e.message)));
+unsubs.push(fs.collection('config').doc('storage').onSnapshot(d=>{const x=d.exists?d.data():null;SPL=x&&x.projects&&x.projects.length?x.projects:[{name:'Main',url:SUPA_URL,key:SUPA_KEY,bucket:BUCKET}];SPA=Math.min((x&&x.active)||0,SPL.length-1);CPL=x&&x.cld&&x.cld.length?x.cld:[{name:'Main',cloud:CLD,preset:CLD_PRESET}];CPA=Math.min((x&&x.cactive)||0,CPL.length-1);render()},e=>console.warn('config:',e.message)));
 if(isAdmin())unsubs.push(fs.collection('reports').orderBy('time','desc').limit(100).onSnapshot(sn=>{reports=sn.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn('reports:',e.message)));fxSync()}
 function sendC(id){const i=$('ci'+id),t=i.value.trim();if(!t)return;i.value='';
 const rp=RP&&RP.k==='post'&&RP.id===id?RP:null;RP=null;
@@ -1146,6 +1148,10 @@ function insX(mp,mr){const all=[...mp.map(x=>({t:x.time?.toMillis?.()||0,e:(x.li
 if(!all.length)return'';const D=864e5,now=Date.now(),days=[...Array(7)].map((_,i)=>{const d=new Date(now-(6-i)*D);d.setHours(0,0,0,0);const s0=d.getTime();return{d:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()],v:all.filter(x=>x.t>=s0&&x.t<s0+D).reduce((n,x)=>n+x.e,0)}}),mx=Math.max(1,...days.map(x=>x.v));
 const sc=[['Morning',5,12],['Afternoon',12,17],['Evening',17,22],['Night',22,29]].map(([n,a,b])=>{const l=all.filter(x=>{let h=new Date(x.t).getHours();if(h<5)h+=24;return h>=a&&h<b});return{n,c:l.length,v:l.length?l.reduce((q,x)=>q+x.e,0)/l.length:0}}).filter(x=>x.c),best=sc.sort((a,b)=>b.v-a.v)[0],top=all.slice().sort((a,b)=>b.e-a.e)[0];
 return`<div class="mut" style="margin:10px 0 4px">Likes + comments on what you posted, last 7 days</div><div style="display:flex;gap:6px;align-items:flex-end;height:70px">${days.map(x=>`<div style="flex:1;text-align:center"><div style="background:var(--p);border-radius:4px 4px 0 0;height:${Math.round(x.v/mx*52)+2}px"></div><small class="mut">${x.d}</small></div>`).join('')}</div>${best?`<div class="mut" style="margin-top:6px">Best time to post: <b>${best.n}</b></div>`:''}${top&&top.e?`<div class="mut">Best content: ${esc(top.l.slice(0,40))} · ${top.e} likes+comments</div>`:''}`}
+const spSave=(l,a)=>fs.collection('config').doc('storage').set({projects:l,active:a},{merge:true});
+const cpSave=(l,a)=>fs.collection('config').doc('storage').set({cld:l,cactive:a},{merge:true});
+const storageCard=()=>`<div class="card"><h3 style="margin:0 0 8px">🗄 Photo storage (admin)</h3><div class="mut" style="margin-bottom:8px">Photos go to the active Supabase project. If it fails (for example, full), the next one is tried automatically.</div>${SPL.map((p,i)=>`<div class="row" style="align-items:center;padding:6px 0"><div style="flex:1;min-width:0;overflow:hidden"><b>${esc(p.name)}</b>${i===SPA?' ✅ active':''}<div class="mut" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${esc(p.url)}</div></div>${i===SPA?'':`<button class="btn ghost" data-a="spuse" data-i="${i}">Use</button>`}${SPL.length>1?`<button class="ab" data-a="sprm" data-i="${i}" aria-label="Remove">🗑</button>`:''}</div>`).join('')}<button class="btn ghost" data-a="spadd" style="margin-top:6px">+ Add Supabase project</button></div>`;
+const cloudCard=()=>`<div class="card"><h3 style="margin:0 0 8px">🎬 Video storage · Cloudinary (admin)</h3><div class="mut" style="margin-bottom:8px">Reels, story videos and voice messages go to the active account. If it fails (for example, out of credits), the next one is tried automatically. Old reels keep playing from where they were uploaded.</div>${CPL.map((p,i)=>`<div class="row" style="align-items:center;padding:6px 0"><div style="flex:1;min-width:0;overflow:hidden"><b>${esc(p.name)}</b>${i===CPA?' ✅ active':''}<div class="mut" style="font-size:12px">${esc(p.cloud)} · ${esc(p.preset)}</div></div>${i===CPA?'':`<button class="btn ghost" data-a="cpuse" data-i="${i}">Use</button>`}${CPL.length>1?`<button class="ab" data-a="cprm" data-i="${i}" aria-label="Remove">🗑</button>`:''}</div>`).join('')}<button class="btn ghost" data-a="cpadd" style="margin-top:6px">+ Add Cloudinary account</button></div>`;
 const safetyCard=()=>`<div class="card"><h3 style="margin:0 0 8px">Safety &amp; friends</h3><div class="mut" style="margin-bottom:8px">Close friends can see your Close Friends stories. Blocked people can’t see your content or message you.</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn ghost" data-a="ovcf">⭐ Close friends (${(me().close||[]).length})</button><button class="btn ghost" data-a="ovbl">🚫 Blocked (${(me().blocked||[]).length})</button><button class="btn ghost" data-a="perm">🔐 Camera &amp; mic permission</button></div></div>`;
 function reportsView(){const l=reports.slice().sort((a,b)=>tm(b)-tm(a));
 return l.map(r=>`<div class="card" style="margin:8px 0 0"><div class="mut">🚩 ${esc(r.kind)} · reported by <span class="nm" data-a="user" data-u="${esc(r.by)}">${esc(nameOf(r.by))}</span> · ${ago(tm(r))}</div><div style="margin:4px 0">Against <span class="nm" data-a="user" data-u="${esc(r.tuid)}">${esc(nameOf(r.tuid))}</span> · <b>${esc(r.reason)}</b></div>${r.txt?`<div class="mut" style="word-break:break-word">“${esc(r.txt)}”</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${r.kind==='user'?`<button class="btn ghost" data-a="sus" data-u="${esc(r.tuid)}">Suspend</button>`:`<button class="btn ghost" data-a="rpact" data-id="${r.id}" ${DB}>Delete ${esc(r.kind)}</button>`}<button class="btn ghost" data-a="rpdel" data-id="${r.id}">Dismiss</button></div></div>`).join('')||'<div class="empty">No reports 🎉</div>'}
@@ -1259,6 +1265,16 @@ await fs.collection('chats').doc(cid(user.uid,CH)).collection('messages').doc(id
 else if(a==='google'){const gp=()=>new firebase.auth.GoogleAuthProvider();
 try{await auth.signInWithPopup(gp())}catch(err){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(err.code))await auth.signInWithRedirect(gp());else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(err.code))throw err}}
 else if(a==='cr'){V.cr=V.cr===b.dataset.m?null:b.dataset.m;if(V.cr==='reel')await draftsLoad();render()}
+else if(a==='spadd'){if(!isAdmin())return;const name=(prompt('Name (e.g. Backup 1)','Backup')||'').trim(),url=(prompt('Supabase project URL (https://xxxx.supabase.co)','')||'').trim().replace(/\/$/,''),key=(prompt('Publishable / anon key (NOT service_role)','')||'').trim(),bucket=(prompt('Bucket name','uploads')||'').trim();
+if(!name||!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)||!key||!bucket)throw new Error('Invalid details.');
+if(key.startsWith('eyJ')){let role='';try{role=JSON.parse(atob(key.split('.')[1])).role}catch(er){}if(role==='service_role')throw new Error('That is a service_role key. Never use it here. Use the anon / publishable key.')}
+await spSave([...SPL,{name:name.slice(0,20),url,key,bucket}],SPA)}
+else if(a==='cpadd'){if(!isAdmin())return;const name=(prompt('Name (e.g. Backup 1)','Backup')||'').trim(),cloud=(prompt('Cloudinary cloud name','')||'').trim(),preset=(prompt('Unsigned upload preset name','Filtrom')||'').trim();
+if(!name||!/^[a-z0-9_-]{3,40}$/i.test(cloud)||!preset)throw new Error('Invalid details.');await cpSave([...CPL,{name:name.slice(0,20),cloud,preset}],CPA)}
+else if(a==='cpuse'){if(!isAdmin())return;await cpSave(CPL,+b.dataset.i)}
+else if(a==='cprm'){if(!isAdmin()||!confirm('Remove this account from the list? Videos already uploaded there stay as they are.'))return;const i=+b.dataset.i,l=CPL.filter((_,k)=>k!==i);await cpSave(l,Math.min(CPA>i?CPA-1:CPA,l.length-1))}
+else if(a==='spuse'){if(!isAdmin())return;await spSave(SPL,+b.dataset.i)}
+else if(a==='sprm'){if(!isAdmin()||!confirm('Remove this project from the list? Old photos stay where they are.'))return;const i=+b.dataset.i,l=SPL.filter((_,k)=>k!==i);await spSave(l,Math.min(SPA>i?SPA-1:SPA,l.length-1))}
 else if(a==='perm'){await askPerms()}
 else if(a==='dfopen'){await draftsLoad();await draftOpen(id)}
 else if(a==='dfdel'){if(!confirm('Delete this draft?'))return;await dbDo('delete',id);await draftsLoad();render()}
